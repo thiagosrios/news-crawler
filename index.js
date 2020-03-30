@@ -1,17 +1,35 @@
 const puppeteer = require('puppeteer');
 const fs = require('fs'); 
+const URL = 'https://www.extra.com.br/busca?q=cerveja';
 
-let scrape = async () => {
+/**
+ * Método principal para carregamento das páginas
+ */
+let scrap = async () => {
+    let results = []; 
     const browser = await puppeteer.launch({ headless: false });
     const page = await browser.newPage();
     page.setUserAgent("Chrome/73.0.3683.75 Safari/537.36");
-    await page.goto('https://www.extra.com.br/busca?q=cerveja'); 
     
-    const result = await page.evaluate(() => {
-        const beers = [];
-        const nextButton = document.querySelector('li.neemu-pagination-next'); 
-        console.log(nextButton); 
+    const links = [URL];
+    for(link in links) {
+        await page.goto(links[link]);
+        const beers = await extractResults(page);
+        results = results.concat(beers);
+    }
 
+    browser.close();
+    return results;
+};
+
+/**
+ * Extrai resultados da página carregada
+ * 
+ * @param {*} page Objeto page com resultado da página carregada
+ */
+async function extractResults(page) {
+    return page.evaluate(() => {
+        const beers = [];
         let items = document.querySelectorAll('div > div.nm-product-info'); 
         items.forEach(beer => { 
             const nameContainer = beer.querySelector('div > div.nm-product-name > a');
@@ -24,15 +42,14 @@ let scrape = async () => {
         
         return beers;
     });
+}
 
-    browser.close();
-    return result;
-};
-
-scrape()
+scrap()
     .then((value) => {
         const timestamp = new Date().getTime();
-        fs.writeFileSync(`beers-${timestamp}.json`, JSON.stringify(value), err => {
+        const data = JSON.stringify(value);
+        const filename = `beers-${timestamp}.json`;
+        fs.writeFileSync(filename, data, err => {
             if (err) throw err;
         });
     })

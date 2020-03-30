@@ -32,7 +32,7 @@ let scrape = async () => {
 scrape()
     .then((value) => {
         const timestamp = new Date().getTime();
-        fs.writeFileSync(`reports/beers-${timestamp}.json`, JSON.stringify(value), err => {
+        fs.writeFileSync(`beers-${timestamp}.json`, JSON.stringify(value), err => {
             if (err) throw err;
         });
     })

@@ -3,7 +3,8 @@ const fs = require('fs');
 const URL = 'https://www.extra.com.br/busca?q=cerveja';
 
 /**
- * Método principal para carregamento das páginas
+ * Realiza leitura das páginas web e captura elementos da 
+ * página através do uso da biblioteca puppeter
  */
 let scrap = async () => {
     let results = []; 
@@ -44,14 +45,35 @@ async function extractResults(page) {
     });
 }
 
+/**
+ * Cria arquivo 'report' com representação em json dos resultados obtidos no scrap
+ * Verifica inicialmente a existência de diretório principal para gravação dos arquivo
+ * e em seguida, formata os dados para criação e escrita dos arquivos
+ *  
+ * @param {*} directory Nome do diretório onde deve ser gravado o arquivo
+ * @param {*} filename Nome do arquivo a ser criado (formato json)
+ * @param {*} content Conteúdo que deve ser escrito no arquivo
+ */
+function createReportFile(directory, filename, content) {
+    if (!fs.existsSync(directory)) {
+        fs.mkdirSync(directory);
+    }
+
+    const timestamp = new Date().getTime();
+    const fullpath = `${directory}/${filename}-${timestamp}.json`; 
+    const data = JSON.stringify(content); 
+
+    fs.writeFileSync(fullpath, data, err => {
+        if (err) throw err;
+    });
+}
+
+/**
+ * Método principal para captura das informações na página
+ */
 scrap()
     .then((value) => {
-        const timestamp = new Date().getTime();
-        const data = JSON.stringify(value);
-        const filename = `beers-${timestamp}.json`;
-        fs.writeFileSync(filename, data, err => {
-            if (err) throw err;
-        });
+        createReportFile('reports', 'beers', value);
     })
     .catch(() => { 
         return 'Erro ao consultar informações';

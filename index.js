@@ -1,9 +1,11 @@
 const metro = require('./metro'); 
+const reports = require('./reports'); 
 
 (async () => {
-    await metro.initialize();
+    const search = 'pearl jam';
+    await metro.initialize(search);
 
-    let results = await metro.getResults('corona')
-        .then((results) => console.log(results))
+    await metro.getResults()
+        .then((results) => reports.createReportFiles('result', results))
         .catch(err => { console.log(err); return false; });
 })();

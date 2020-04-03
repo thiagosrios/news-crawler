@@ -2,6 +2,7 @@ const puppeteer = require('puppeteer');
 const URL = 'https://www.metro1.com.br/';
 const IDLE = { waitUntil: 'networkidle0' }; 
 const DELAY_SCROLL = 300;
+const MIN_RESULTS_TO_SCROLL = 20; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -10,7 +11,8 @@ const DELAY_SCROLL = 300;
 const self = {
     browser: null,
     page: null,
-    
+    totalResults: 0,
+
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
      * direcionando para acesso à URL espeficada. Após o carregamento 
@@ -29,19 +31,41 @@ const self = {
         await self.page.type('div.busca > form > input[name=busca]', search);
         await self.page.keyboard.press('Enter');
         await self.page.waitForNavigation(IDLE); 
+
+        self.totalResults = await self.getTotalOfResults();
     }, 
 
-    getResults: async () => {
+    /**
+     * Obtém total de resultados pesquisados
+     */
+    getTotalOfResults: async () => {
+        try {
+            let total = await self.page.$eval(('div[class="title-section"] > h2 > b'),(node => node.innerText.trim()));
+            total = total === 'undefined' ? 0 : Number(total);
+    
+            return total; 
 
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    /**
+     * Obtém resultados extraídos e identificados na página, 
+     * retornando um array com os objetos estruturados com as 
+     * informações 
+     */
+    getResults: async () => {
         let results = []; 
         let existContent = true; 
 
         try {
             do {
                 let new_results = await self.parseResults(); 
-                results = [ ...results, ...new_results ];
+                let hasContent = await self.existContent();
+                results = [ ...results, ...new_results];
+                existContent = hasContent && results < self.totalResults;
 
-                existContent = self.existContent();
                 if(existContent) {
                     await self.scrollPage();
                 } 
@@ -57,6 +81,10 @@ const self = {
         }
     },
 
+    /**
+     * Método usado em conjunto getResults, onde a lista de elementos
+     * a serem capturados são identificados e o conteúdo é extraído  
+     */
     parseResults: async () => {
         const results = [];
         let elements = await self.page.$$('div#infinitScrollData > article[class="noticia"]'); 
@@ -87,6 +115,10 @@ const self = {
         return false;
     },
 
+    /**
+     * Executa rolagem da página para permitir a captura de mais informações 
+     * através da função de scrollHeight 
+     */
     scrollPage: async () => {
         let previousHeight = await self.page.evaluate('document.body.scrollHeight');
         await self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');

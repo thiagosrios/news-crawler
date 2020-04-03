@@ -2,7 +2,7 @@ const metro = require('./metro');
 const reports = require('./reports'); 
 
 (async () => {
-    const search = 'pearl jam';
+    const search = 'corona';
     await metro.initialize(search);
 
     await metro.getResults()

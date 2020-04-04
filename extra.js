@@ -1,80 +1,121 @@
 const puppeteer = require('puppeteer');
-const fs = require('fs'); 
+const IDLE = { waitUntil: 'networkidle0' }; 
 const URL = 'https://www.extra.com.br/busca?q=cerveja';
+const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
+const ITEMS_PER_PAGE = 24; 
 
-/**
- * Realiza leitura das páginas web e captura elementos da 
- * página através do uso da biblioteca puppeter
- */
-let scrap = async () => {
-    let results = []; 
-    const browser = await puppeteer.launch({ headless: false });
-    const page = await browser.newPage();
-    page.setUserAgent("Chrome/73.0.3683.75 Safari/537.36");
+const self = {
+    browser: null,
+    page: null,
+    totalResults: 0,
+    numberOfPages: 0, 
+
+    /**
+     * Inicializa captura através da criação de objeto do Puppeter, 
+     * direcionando para acesso à URL espeficada. Após o carregamento 
+     * página, o termo a ser pesquisado é digitado no input e o evento 
+     * de enter é executado. 
+     */
+    initialize: async () => {
+        await self.setNewBroserPage(URL); 
+        self.totalResults = await self.getTotalOfResults();
+        self.numberOfPages = self.totalResults/ITEMS_PER_PAGE;
+    }, 
+
+    /**
+     * Retorna nova instância do browser para permitir navegação
+     * de resultados, por conta de erro no script da página
+     */
+    setNewBroserPage: async (url) => {
+        // Cria objetos browser e page
+        self.browser = await puppeteer.launch({ headless: true });
+        self.page = await self.browser.newPage(); 
+        self.page.setUserAgent(AGENTS);
+
+        // Configura página a ser acessada
+        await self.page.goto(url, IDLE);
+    },
+
+    /**
+     * Obtém total de resultados para o termo pesquisado
+     */
+    getTotalOfResults: async () => {
+        try {
+            let total = await self.page.$eval(
+                ('div.nm-totalproducts-mobile > span'),
+                (node => node.innerText.trim())
+            );
+            total = total === 'undefined' ? 0 : Number(total);
     
-    const links = [URL];
-    for(link in links) {
-        await page.goto(links[link]);
-        const beers = await extractResults(page);
-        results = results.concat(beers);
+            return total; 
+
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    /**
+     * Realiza busca do termo escrevendo o valor no 
+     * input, disparando o evento para tecla ENTER
+     */
+    searchResults: async (search) => {
+        await self.page.type('#strBusca', search);
+        await self.page.keyboard.press('Enter');
+        await self.page.waitForNavigation(IDLE); 
+    }, 
+
+    /**
+     * Obtém resultados extraídos e identificados na página, 
+     * retornando um array com as informações dos elementos
+     */
+    getResults: async () => {
+        let results = []; 
+        let page = 1; 
+
+        try {
+            do {
+                let new_results = await self.parseResults(); 
+                results = [ ...results, ...new_results];
+                let nextButton = await self.page.$('li.neemu-pagination-next > a');
+
+                if (nextButton) {
+                    page++;
+                    self.browser.close();
+                    await self.setNewBroserPage(`${URL}&page=${page}`);
+                } else {
+                    break; 
+                }
+
+            } while(page <= 2);             
+            
+            self.browser.close();
+            return results; 
+
+        } catch (error) {
+            self.browser.close();
+            throw error; 
+        }
+    },
+
+    /**
+     * Extrai resultados da página carregada
+     */
+    parseResults: async () => {
+        const results = [];
+        let elements = await self.page.$$('li.nm-product-item.price-api-success'); 
+
+        if (elements.length) {
+            for (const element of elements) {
+                let name = await element.$eval(('div.nm-product-name > a'),(a => a.getAttribute('title')));
+                let url = await element.$eval(('div.nm-product-name > a'),(a => a.getAttribute('href')));
+                let price = await element.$eval(('div.nm-price-container > span'),(a => a.innerText));
+                price = price.replace('R$', '').replace(',', '.').trim();
+                results.push({ name, url, price }); 
+            }
+        }
+
+        return results;
     }
+}; 
 
-    browser.close();
-    return results;
-};
-
-/**
- * Extrai resultados da página carregada
- * 
- * @param {*} page Objeto page com resultado da página carregada
- */
-async function extractResults(page) {
-    return page.evaluate(() => {
-        const beers = [];
-        let items = document.querySelectorAll('div > div.nm-product-info'); 
-        items.forEach(beer => { 
-            const nameContainer = beer.querySelector('div > div.nm-product-name > a');
-            const name = nameContainer.getAttribute('title');
-            const url = nameContainer.getAttribute('alt');
-            const priceContainer = beer.querySelector('div > div.nm-offer > a > div.nm-price-container > span');
-            const price = priceContainer.firstChild.nodeValue.replace('R$', '').replace(',', '.').trim();
-            beers.push({ name, url, price });
-        });            
-        
-        return beers;
-    });
-}
-
-/**
- * Cria arquivo 'report' com representação em json dos resultados obtidos no scrap
- * Verifica inicialmente a existência de diretório principal para gravação dos arquivo
- * e em seguida, formata os dados para criação e escrita dos arquivos
- *  
- * @param {*} directory Nome do diretório onde deve ser gravado o arquivo
- * @param {*} filename Nome do arquivo a ser criado (formato json)
- * @param {*} content Conteúdo que deve ser escrito no arquivo
- */
-function createReportFile(directory, filename, content) {
-    if (!fs.existsSync(directory)) {
-        fs.mkdirSync(directory);
-    }
-
-    const timestamp = new Date().getTime();
-    const fullpath = `${directory}/${filename}-${timestamp}.json`; 
-    const data = JSON.stringify(content); 
-
-    fs.writeFileSync(fullpath, data, err => {
-        if (err) throw err;
-    });
-}
-
-/**
- * Método principal para captura das informações na página
- */
-scrap()
-    .then((value) => {
-        createReportFile('reports', 'beers', value);
-    })
-    .catch(() => { 
-        return 'Erro ao consultar informações';
-    });
+module.exports = self;

@@ -2,7 +2,6 @@ const puppeteer = require('puppeteer');
 const URL = 'https://www.metro1.com.br/';
 const IDLE = { waitUntil: 'networkidle0' }; 
 const DELAY_SCROLL = 300;
-const MIN_RESULTS_TO_SCROLL = 20; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -21,7 +20,7 @@ const self = {
      */
     initialize: async (search) => {
         // Cria objetos browser e page
-        self.browser = await puppeteer.launch({ headless: false });
+        self.browser = await puppeteer.launch({ headless: true });
         self.page = await self.browser.newPage(); 
         self.page.setViewport({ width: 1280, height: 926 });
         self.page.setUserAgent("Chrome/73.0.3683.75 Safari/537.36");
@@ -40,10 +39,12 @@ const self = {
      */
     getTotalOfResults: async () => {
         try {
-            let total = await self.page.$eval(('div[class="title-section"] > h2 > b'),(node => node.innerText.trim()));
-            total = total === 'undefined' ? 0 : Number(total);
-    
-            return total; 
+            let total = await self.page.$eval(
+                ('div[class="title-section"] > h2 > b'),
+                (node => node.innerText.trim())
+            );
+            
+            return total === 'undefined' ? 0 : Number(total);
 
         } catch (error) {
             throw error;
@@ -57,18 +58,19 @@ const self = {
      */
     getResults: async () => {
         let results = []; 
-        let existContent = true; 
-
+        let existContent = false; 
+        
         try {
             do {
-                let new_results = await self.parseResults(); 
-                let hasContent = await self.existContent();
-                results = [ ...results, ...new_results];
-                existContent = hasContent && results < self.totalResults;
-
+                let hasResults = await self.hasFinishResults();
+                existContent = hasResults && results.length <= self.totalResults;
+                
                 if(existContent) {
                     await self.scrollPage();
-                } 
+                } else {
+                    results = await self.parseResults();
+                    break;
+                }
 
             } while(existContent);             
             
@@ -106,7 +108,7 @@ const self = {
      * Verifica elemento indicativo de encerramento de notícias para a página,
      * para determinar a execução da rolagem por mais conteúdo
      */
-    existContent: async () => {
+    hasFinishResults: async () => {
         let hasNoContent = await self.page.$$('div#infinitScrollData > p[class="alert alert-warning"]');
         if(hasNoContent.length === 0) {
             return true;

@@ -1,5 +1,5 @@
-const metro = require('./metro'); 
-const extra = require('./extra');
+const metro = require('./news/metro'); 
+const extra = require('./products/extra');
 const reports = require('./reports'); 
 const moment = require('moment');
 

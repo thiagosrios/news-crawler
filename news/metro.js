@@ -1,4 +1,5 @@
 const puppeteer = require('puppeteer');
+const moment = require('moment');
 const URL = 'https://www.metro1.com.br/';
 const IDLE = { waitUntil: 'networkidle0' }; 
 const DELAY_SCROLL = 300;
@@ -27,9 +28,7 @@ const self = {
 
         // Configura página a ser acessada e insere termo a ser pesquisado no input
         await self.page.goto(URL, IDLE);
-        await self.page.type('div.busca > form > input[name=busca]', search);
-        await self.page.keyboard.press('Enter');
-        await self.page.waitForNavigation(IDLE); 
+        await self.searchResults(search);
 
         self.totalResults = await self.getTotalOfResults();
     }, 
@@ -52,6 +51,16 @@ const self = {
     },
 
     /**
+     * Realiza busca do termo escrevendo o valor no 
+     * input, disparando o evento para tecla ENTER
+     */
+    searchResults: async (search) => {
+        await self.page.type('div.busca > form > input[name=busca]', search);
+        await self.page.keyboard.press('Enter');
+        await self.page.waitForNavigation(IDLE); 
+    }, 
+
+    /**
      * Obtém resultados extraídos e identificados na página, 
      * retornando um array com os objetos estruturados com as 
      * informações 
@@ -61,9 +70,9 @@ const self = {
         let existContent = false; 
         
         try {
+            // results = await self.parseResults();
             do {
-                let hasResults = await self.hasFinishResults();
-                existContent = hasResults && results.length <= self.totalResults;
+                let existContent = await self.hasFinishResults();
                 
                 if(existContent) {
                     await self.scrollPage();
@@ -94,9 +103,13 @@ const self = {
         if(elements.length) {
             for(let item of elements) {
                 let title = await item.$eval(('figure > figcaption > h2'),(node => node.innerText.trim()));
+                let type = await item.$eval(('figure > figcaption > span > b'),(node => node.innerText.trim()));
                 let url = await item.$eval(('figure > figcaption > h2 > a'),(node => node.getAttribute('href')));
-                if(title !== "") {
-                    results.push({ title, url });            
+                let dataInfo = await item.$eval(('figure > figcaption > span'),(node => node.innerText.trim()));
+                
+                if(title !== "" && url !== "" && type === 'NOTICIA') {
+                    const data = self.parseData(dataInfo);
+                    results.push({ title, url, data });            
                 }
             }
         }
@@ -126,6 +139,33 @@ const self = {
         await self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');
         await self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
         await self.page.waitFor(DELAY_SCROLL); 
+    }, 
+
+    parseData: (dataInfo) => {
+        let datetime = {}; 
+        if(dataInfo) {
+            const parts = dataInfo.split(',')[1];
+            const dataSection = parts.split('⋅');
+            const data = dataSection[0].split('de');
+            const hour = dataSection[1].trim();
+            const day = data[0].trim();
+            const month = self.getMonthByName(data[1].trim());
+            const year = data[2].trim();
+            datetime = { 
+                timestamp: `${year}${month}${day}${hour.replace(":", "")}00`,
+                day,
+                month, 
+                year, 
+                hour 
+            };
+        }
+
+        return datetime;
+    },
+
+    getMonthByName: (monthName) => {
+        moment.locale('pt'); 
+        return moment().month(monthName).format("M");
     }
 }
 

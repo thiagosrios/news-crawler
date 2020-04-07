@@ -1,8 +1,11 @@
-const metro = require('./pages/metro'); 
-const extra = require('./pages/extra');
-const correio = require('./pages/correio');
+// Helpers
 const reports = require('./helpers/reports'); 
-const date = require('./helpers/date'); 
+const date = require('./helpers/date');
+
+// Pages
+const extra = require('./pages/extra');
+const metro = require('./pages/metro'); 
+const correio = require('./pages/correio');
 
 (async () => {
     const search = 'covid';
@@ -24,13 +27,18 @@ const date = require('./helpers/date');
 
 // (async () => {
 //     const search = 'cerveja';
-//     const inicio = new moment(); 
-//     await extra.initialize(search);
+//     const start = new Date(); 
 
-//     await extra.getResults()
-//         .then((results) => reports.createReportFiles('result', results))
-//         .catch(err => { console.log(err); return false; });
+//     try {
+//         await extra.initialize(search);
+//         await extra.getResults()
+//             .then((results) => reports.createReportFiles('result', results))
+//             .catch(err => { console.log(err); return false; });
+    
+//         const duration = date.calculateElapsedTime(start);
+//         console.log(`Tempo de duração: ${duration}`);
 
-//     const fim = moment().startOf(inicio).fromNow();
-//     console.log(fim);
+//     } catch (error) {
+//         throw error; 
+//     }
 // })();

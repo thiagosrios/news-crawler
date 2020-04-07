@@ -1,8 +1,5 @@
-const puppeteer = require('puppeteer');
 const date = require('../helpers/date'); 
-const IDLE = { waitUntil: 'networkidle0' }; 
-const DELAY_SCROLL = 300;
-const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
+const scrap = require('../helpers/scrap');
 const URL = 'https://www.correio24horas.com.br/';
 
 /**
@@ -10,6 +7,7 @@ const URL = 'https://www.correio24horas.com.br/';
  * página através do uso da biblioteca puppeter
  */
 const self = {
+    scrap: null,
     browser: null,
     page: null,
     totalResults: 0,
@@ -21,33 +19,10 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        await self.setNewBroserPage(URL); 
-        await self.typeSearch(search);
-        // self.totalResults = await self.getTotalOfResults();
-    }, 
-
-    /**
-     * Retorna nova instância do browser para permitir navegação
-     * de resultados, por conta de erro no script da página
-     */
-    setNewBroserPage: async (url) => {
-        // Cria objetos browser e page
-        self.browser = await puppeteer.launch({ headless: false });
-        self.page = await self.browser.newPage(); 
-        self.page.setUserAgent(AGENTS);
-
-        // Configura página a ser acessada
-        await self.page.goto(url, IDLE);
-    },
-
-    /**
-     * Realiza busca do termo escrevendo o valor no 
-     * input, disparando o evento para tecla ENTER
-     */
-    typeSearch: async (search) => {
-        await self.page.type('input[class="topo-correio__search__form__input"]', search);
-        await self.page.keyboard.press('Enter');
-        await self.page.waitForNavigation(IDLE); 
+        self.scrap = await scrap.createBrowserAndSetPage(URL); 
+        await self.scrap.typeSearch(search, 'input[class="topo-correio__search__form__input"]');
+        self.totalResults = await self.getTotalOfResults();
+        self.scrap.closeBrowser();
     }, 
 
     /**
@@ -55,7 +30,7 @@ const self = {
      */
     getTotalOfResults: async () => {
         try {
-            let total = await self.page.$eval(
+            let total = await self.scrap.page.$eval(
                 ('div.noticia-resultado-busca-responsivo__header__count > span'),
                 (node => node.innerText.trim())
             );
@@ -92,7 +67,7 @@ const self = {
 
             // } while(existContent);             
             
-            self.browser.close();
+            //self.browser.close();
             return results; 
 
         } catch (error) {
@@ -107,7 +82,7 @@ const self = {
      */
     parseResults: async () => {
         const results = [];
-        let elements = await self.page.$$('ul[class="noticia-resultado-busca-responsivo__news__list"] > li'); 
+        let elements = await self.scrap.page.$$('ul[class="noticia-resultado-busca-responsivo__news__list"] > li'); 
 
         if(elements.length) {
             for(let item of elements) {

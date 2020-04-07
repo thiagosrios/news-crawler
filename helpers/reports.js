@@ -1,7 +1,7 @@
 const fs = require('fs')
 const date = require('./date'); 
 
-const DIR = 'reports';
+const DIR = 'results';
 const EXTENSION = 'json'; 
 
 const self = {

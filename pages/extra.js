@@ -75,7 +75,7 @@ const self = {
         try {
             do {
                 let new_results = await self.parseResults(); 
-                results = [ ...results, ...new_results];
+                results = [ ...results, ...new_results ];
                 let nextButton = await self.page.$('li.neemu-pagination-next > a');
 
                 if (nextButton) {

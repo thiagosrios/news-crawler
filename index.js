@@ -1,18 +1,25 @@
 const metro = require('./pages/metro'); 
 const extra = require('./pages/extra');
+const correio = require('./pages/correio');
 const reports = require('./helpers/reports'); 
-const moment = require('moment');
+const date = require('./helpers/date'); 
 
 (async () => {
     const search = 'covid';
-    const start = moment();
+    const start = new Date();
 
-    await metro.initialize(search);
-    await metro.getResults()
+    // await metro.initialize(search);
+    // await metro.getResults()
+    //     .then((results) => reports.createReportFiles('result', results))
+    //     .catch(err => { console.log(err); return false; });
+    
+    await correio.initialize(search);
+    await correio.getResults()
         .then((results) => reports.createReportFiles('result', results))
         .catch(err => { console.log(err); return false; });
-    
-    console.log(start.startOf('hour').fromNow());
+
+    const duration = date.calculateElapsedTime(start);
+    console.log(`Tempo de duração: ${duration}`); 
 })();
 
 // (async () => {

@@ -18,6 +18,19 @@ const self = {
     getMonthByName: (monthName) => {
         moment.locale('pt'); 
         return moment().month(monthName).format("M");
+    },
+
+    calculateElapsedTime: (start) => {
+        const finish = moment();
+        let elapsedTime = "00:00:00"; 
+
+        if (start) {
+            const difference = moment(finish).diff(start);
+            const duration = moment.duration(difference);
+            elapsedTime = Math.floor(duration.asHours()) + moment.utc(difference).format(":mm:ss");            
+        }
+
+        return elapsedTime;
     }
 }
 

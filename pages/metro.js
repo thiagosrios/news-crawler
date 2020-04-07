@@ -1,9 +1,9 @@
 const puppeteer = require('puppeteer');
 const date = require('../helpers/date'); 
-const URL = 'https://www.metro1.com.br/';
 const IDLE = { waitUntil: 'networkidle0' }; 
 const DELAY_SCROLL = 300;
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
+const URL = 'https://www.metro1.com.br/';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 

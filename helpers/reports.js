@@ -1,17 +1,10 @@
 const fs = require('fs')
+const date = require('./date'); 
 
 const DIR = 'reports';
 const EXTENSION = 'json'; 
 
 const self = {
-
-    /**
-     * Retorna valor de timestamp para uso na criação dos arquivos
-     */
-    getTimestamp: () => {
-        const now = new Date().toISOString();
-        return now.replace(/(Z|T|[^\w\s])/g, '');
-    }, 
 
     /**
      * Cria arquivo 'report' com representação em json dos resultados obtidos no scrap
@@ -27,7 +20,7 @@ const self = {
             fs.mkdirSync(DIR);
         }
     
-        const timestamp = self.getTimestamp();
+        const timestamp = date.getTimestamp();
         const fullpath = `${DIR}/${filename}-${timestamp}.${EXTENSION}`; 
         const data = JSON.stringify(content, null, 4); 
     

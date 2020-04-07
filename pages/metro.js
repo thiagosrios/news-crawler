@@ -1,8 +1,9 @@
 const puppeteer = require('puppeteer');
-const moment = require('moment');
+const date = require('../helpers/date'); 
 const URL = 'https://www.metro1.com.br/';
 const IDLE = { waitUntil: 'networkidle0' }; 
 const DELAY_SCROLL = 300;
+const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -20,18 +21,24 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
+        await self.setNewBroserPage(URL); 
+        await self.typeSearch(search);
+        self.totalResults = await self.getTotalOfResults();
+    }, 
+
+    /**
+     * Retorna nova instância do browser para permitir navegação
+     * de resultados, por conta de erro no script da página
+     */
+    setNewBroserPage: async (url) => {
         // Cria objetos browser e page
         self.browser = await puppeteer.launch({ headless: true });
         self.page = await self.browser.newPage(); 
-        self.page.setViewport({ width: 1280, height: 926 });
-        self.page.setUserAgent("Chrome/73.0.3683.75 Safari/537.36");
+        self.page.setUserAgent(AGENTS);
 
-        // Configura página a ser acessada e insere termo a ser pesquisado no input
-        await self.page.goto(URL, IDLE);
-        await self.searchResults(search);
-
-        self.totalResults = await self.getTotalOfResults();
-    }, 
+        // Configura página a ser acessada
+        await self.page.goto(url, IDLE);
+    },
 
     /**
      * Obtém total de resultados pesquisados
@@ -54,7 +61,7 @@ const self = {
      * Realiza busca do termo escrevendo o valor no 
      * input, disparando o evento para tecla ENTER
      */
-    searchResults: async (search) => {
+    typeSearch: async (search) => {
         await self.page.type('div.busca > form > input[name=busca]', search);
         await self.page.keyboard.press('Enter');
         await self.page.waitForNavigation(IDLE); 
@@ -70,7 +77,6 @@ const self = {
         let existContent = false; 
         
         try {
-            // results = await self.parseResults();
             do {
                 let existContent = await self.hasFinishResults();
                 
@@ -109,7 +115,7 @@ const self = {
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
                     const data = self.parseData(dataInfo);
-                    results.push({ title, url, data });            
+                    results.push({ title, url, date: data.timestamp });            
                 }
             }
         }
@@ -149,7 +155,7 @@ const self = {
             const data = dataSection[0].split('de');
             const hour = dataSection[1].trim();
             const day = data[0].trim();
-            const month = self.getMonthByName(data[1].trim());
+            const month = date.getMonthByName(data[1].trim());
             const year = data[2].trim();
             datetime = { 
                 timestamp: `${year}${month}${day}${hour.replace(":", "")}00`,
@@ -162,11 +168,6 @@ const self = {
 
         return datetime;
     },
-
-    getMonthByName: (monthName) => {
-        moment.locale('pt'); 
-        return moment().month(monthName).format("M");
-    }
 }
 
 module.exports = self;

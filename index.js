@@ -1,6 +1,6 @@
-const metro = require('./news/metro'); 
-const extra = require('./products/extra');
-const reports = require('./reports'); 
+const metro = require('./pages/metro'); 
+const extra = require('./pages/extra');
+const reports = require('./helpers/reports'); 
 const moment = require('moment');
 
 (async () => {

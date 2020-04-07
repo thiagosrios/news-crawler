@@ -58,7 +58,7 @@ const self = {
      * Realiza busca do termo escrevendo o valor no 
      * input, disparando o evento para tecla ENTER
      */
-    searchResults: async (search) => {
+    typeSearch: async (search) => {
         await self.page.type('#strBusca', search);
         await self.page.keyboard.press('Enter');
         await self.page.waitForNavigation(IDLE); 

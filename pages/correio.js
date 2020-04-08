@@ -1,5 +1,6 @@
 const date = require('../helpers/date'); 
 const scrap = require('../helpers/scrap');
+const reports = require('../helpers/reports');
 const URL = 'https://www.correio24horas.com.br/';
 
 /**
@@ -73,6 +74,7 @@ const self = {
 
         } catch (error) {
             self.scrap.closeBrowser();
+            reports.logToFile(error.message);
             throw error; 
         }
     },

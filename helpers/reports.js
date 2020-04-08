@@ -2,12 +2,13 @@ const fs = require('fs')
 const date = require('./date'); 
 
 const DIR = 'results';
+const LOG_DIR = 'logs';
 const EXTENSION = 'json'; 
 
 const self = {
 
     /**
-     * Cria arquivo 'report' com representação em json dos resultados obtidos no scrap
+     * Cria arquivo 'result' com representação em JSON dos resultados obtidos no scrap
      * Verifica inicialmente a existência de diretório principal para gravação dos arquivo
      * e em seguida, formata os dados para criação e escrita dos arquivos
      *  
@@ -25,6 +26,25 @@ const self = {
         const data = JSON.stringify(content, null, 4); 
     
         fs.writeFileSync(fullpath, data, err => {
+            if (err) throw err;
+        });
+    },
+
+    /**
+     * Cria arquivo de log com os erros de processamento das páginas
+     * 
+     * @param {*} message Conteúdo que deve ser escrito no arquivo
+     */
+    logToFile(message) {
+        if (!fs.existsSync(LOG_DIR)) {
+            fs.mkdirSync(LOG_DIR);
+        }
+        
+        const timestamp = date.getDate();
+        const fullpath = `${LOG_DIR}/log-${timestamp}.txt`; 
+        const data = `${timestamp}: ${message}\n`;
+
+        fs.appendFileSync(fullpath, data, err => {
             if (err) throw err;
         });
     }

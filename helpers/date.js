@@ -11,6 +11,13 @@ const self = {
     },
     
     /**
+     * Retorna a data atual no formato DDMMYYYY
+     */
+    getDate: () => {
+        return moment().format("DDMMYYYY");
+    },
+
+    /**
      * Retorno número do mês a partir do nome em Pt-Br
      * 
      * @param {string} monthName Nome do mês em português

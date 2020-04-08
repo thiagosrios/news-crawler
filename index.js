@@ -14,12 +14,12 @@ const correio = require('./pages/correio');
     // await metro.initialize(search);
     // await metro.getResults()
     //     .then((results) => reports.createReportFiles('result', results))
-    //     .catch(err => { console.log(err); return false; });
+    //     .catch(err => reports.logToFile(err.message));
     
     await correio.initialize(search);
     await correio.getResults()
         .then((results) => reports.createReportFiles('result', results))
-        .catch(err => { console.log(err); return false; });
+        .catch(err => reports.logToFile(err.message));
 
     const duration = date.calculateElapsedTime(start);
     console.log(`Tempo de duração: ${duration}`); 

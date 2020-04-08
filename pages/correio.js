@@ -19,10 +19,10 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        self.scrap = await scrap.createBrowserAndSetPage(URL); 
-        await self.scrap.typeSearch(search, 'input[class="topo-correio__search__form__input"]');
+        const scrapObject = await scrap.createBrowserAndSetPage(URL, { headless: false });
+        self.scrap = scrapObject;  
+        await scrapObject.typeSearch(search, 'input[class="topo-correio__search__form__input"]');
         self.totalResults = await self.getTotalOfResults();
-        self.scrap.closeBrowser();
     }, 
 
     /**
@@ -50,28 +50,29 @@ const self = {
      */
     getResults: async () => {
         let results = []; 
-        let existContent = false; 
+        let existContent = true; 
         
         try {
-            results = self.parseResults();
-            // do {
-            //     const new_results = self.getResults(); 
-            //     results = [ ...results, ...new_results ];
+            do {
+                const new_results = await self.parseResults(); 
+                results = [ ...results, ...new_results ];
                 
-            //     let existContent = await self.hasFinishResults();
-            //     if(existContent) {
-                    
-            //     } else {
-                    
-            //     }
+                const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
+                if(nextButton) {
+                    await nextButton.click();
+                    await self.scrap.waitPageRender();
+                } else {
+                    existContent = false;
+                    break; 
+                }
 
-            // } while(existContent);             
+            } while(existContent);             
             
-            //self.browser.close();
+            self.scrap.closeBrowser();
             return results; 
 
         } catch (error) {
-            self.browser.close();
+            self.scrap.closeBrowser();
             throw error; 
         }
     },
@@ -100,19 +101,6 @@ const self = {
         
         return results;
     }, 
-
-    /**
-     * Verifica elemento indicativo de encerramento de notícias para a página,
-     * para determinar a execução da rolagem por mais conteúdo
-     */
-    hasFinishResults: async () => {
-        let hasNoContent = await self.page.$$('');
-        if(hasNoContent.length === 0) {
-            return true;
-        }
-
-        return false;
-    },
 
     parseData: (dataInfo) => {
         let datetime = {}; 

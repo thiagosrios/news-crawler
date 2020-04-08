@@ -2,24 +2,33 @@ const puppeteer = require('puppeteer');
 const IDLE = { waitUntil: 'networkidle0' }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 
-const scrap = {
+/**
+ * Fornece métodos gerais através da criação de objetos browser e page 
+ * através da biblioteca puppeteer para uso geral nas classes de scrap  
+ */
+const self = {
     browser: null,
     page: null,
 
     /**
      * Retorna nova instância do browser e cria page para
-     *  acesso da url e inicialização do processo de scrap
+     * acesso da url e inicialização do processo de scrap
+     * 
+     * @param {string} url Endereço a ser carregado pelo novo browser instanciado
+     * @param {object} config Objeto com configuração para criação do objeto browser
+     * @returns {object} Retorna objeto com a instância do browser e page através da biblioteca puppeteer
      */
-    createBrowserAndSetPage: async (url) => {
+    createBrowserAndSetPage: async (url, config) => {
         // Cria objetos browser e page
-        scrap.browser = await puppeteer.launch({ headless: true });
-        scrap.page = await scrap.browser.newPage(); 
-        scrap.page.setUserAgent(AGENTS);
+        const configuration = config ? config : { headless: true }; 
+        self.browser = await puppeteer.launch(configuration);
+        self.page = await self.browser.newPage(); 
+        self.page.setUserAgent(AGENTS);
 
         // Configura página a ser acessada
-        await scrap.page.goto(url, IDLE);
+        await self.page.goto(url, IDLE);
 
-        return scrap;
+        return self;
     },
 
     /**
@@ -30,18 +39,25 @@ const scrap = {
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
     typeSearch: async (search, inputSelector) => {
-        await scrap.page.type(inputSelector, search);
-        await scrap.page.keyboard.press('Enter');
-        await scrap.page.waitForNavigation(IDLE); 
+        await self.page.type(inputSelector, search);
+        await self.page.keyboard.press('Enter');
+        await self.page.waitForNavigation(IDLE); 
     }, 
 
     /**
      * Encerra instância do browser utilizado 
      */
     closeBrowser: async () => {
-        scrap.page.close();
-        scrap.browser.close(); 
+        await self.page.close();
+        await self.browser.close(); 
+    }, 
+
+    /**
+     * Adiciona espera para página ser totalmente carregada
+     */
+    waitPageRender: async () => {
+        await self.page.waitForNavigation(IDLE); 
     }
 }
 
-module.exports = scrap;
+module.exports = self;

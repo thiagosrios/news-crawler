@@ -14,12 +14,19 @@ const self = {
      * Retorno número do mês a partir do nome em Pt-Br
      * 
      * @param {string} monthName Nome do mês em português
+     * @returns {number} Número correspondente ao mês buscado 
      */
     getMonthByName: (monthName) => {
         moment.locale('pt'); 
         return moment().month(monthName).format("M");
     },
 
+    /**
+     * Calcula o tempo de duração a partir de um datetime inicial
+     * 
+     * @param {Date} start Objeto Date com valor inicial para cálculo de duração
+     * @return {string} Tempo de duração no formato hh:mm:ss
+     */
     calculateElapsedTime: (start) => {
         const finish = moment();
         let elapsedTime = "00:00:00"; 

@@ -57,7 +57,26 @@ const self = {
      */
     waitPageRender: async () => {
         await self.page.waitForNavigation(IDLE); 
-    }
+    },
+
+    /**
+     * Obtém total de resultados pesquisados
+     * 
+     * @param {string} selector String do seletor a ser buscado
+     * @returns {Number} Quantidade de registros a ser manipulado no script
+     */
+    getTotalOfResults: async (selector) => {
+        try {
+            const element = await self.page.$eval((selector),(node => node.innerText.trim()));
+            const matches = element.replace(/\./, '').match(/\d+/g).map(Number); 
+            const total = matches.length && !isNaN(matches[0]) ? matches[0] : 0;
+
+            return total;
+
+        } catch (error) {
+            throw error;
+        }
+    },
 }
 
 module.exports = self;

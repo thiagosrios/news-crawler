@@ -2,6 +2,8 @@ const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const reports = require('../helpers/reports');
 const URL = 'https://www.correio24horas.com.br/';
+const INPUT_TYPE_SELECTOR = 'input[class="topo-correio__search__form__input"]'; 
+const TOTAL_RESULT_SELECTOR = 'div.noticia-resultado-busca-responsivo__header__count > span'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -20,29 +22,11 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        const scrapObject = await scrap.createBrowserAndSetPage(URL, { headless: false });
+        const scrapObject = await scrap.createBrowserAndSetPage(URL, { headless: true });
         self.scrap = scrapObject;  
-        await scrapObject.typeSearch(search, 'input[class="topo-correio__search__form__input"]');
-        self.totalResults = await self.getTotalOfResults();
+        await scrapObject.typeSearch(search, INPUT_TYPE_SELECTOR);
+        self.totalResults = await self.scrap.getTotalOfResults(TOTAL_RESULT_SELECTOR);
     }, 
-
-    /**
-     * Obtém total de resultados pesquisados
-     */
-    getTotalOfResults: async () => {
-        try {
-            let total = await self.scrap.page.$eval(
-                ('div.noticia-resultado-busca-responsivo__header__count > span'),
-                (node => node.innerText.trim())
-            );
-            
-            total = total.split(" ")[0];
-            return total === 'undefined' ? 0 : Number(total);
-
-        } catch (error) {
-            throw error;
-        }
-    },
 
     /**
      * Obtém resultados extraídos e identificados na página, 

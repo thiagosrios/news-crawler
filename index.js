@@ -8,6 +8,7 @@ const metro = require('./pages/metro');
 const correio = require('./pages/correio');
 
 (async () => {
+
     const search = 'covid';
     const start = new Date();
 

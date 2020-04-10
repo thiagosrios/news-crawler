@@ -6,8 +6,7 @@ const self = {
      * Retorna valor de timestamp para uso na criação dos arquivos
      */
     getTimestamp: () => {
-        const now = new Date().toISOString();
-        return now.replace(/(Z|T|[^\w\s])/g, '');
+        return moment().format("DDMMYYYYHHmmss");
     },
     
     /**

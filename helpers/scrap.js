@@ -72,7 +72,7 @@ const self = {
             const total = matches.length && !isNaN(matches[0]) ? matches[0] : 0;
 
             return total;
-
+            
         } catch (error) {
             throw error;
         }

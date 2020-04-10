@@ -76,11 +76,11 @@ const self = {
                 const linkSelector = 'a.noticia-resultado-busca-responsivo__news__item__content';
                 let title = await item.$eval((linkSelector),(node => node.getAttribute('title')));
                 let url = await item.$eval((linkSelector),(node => node.getAttribute('href')));
-                //let dataInfo = await item.$eval(('time.noticia-resultado-busca-responsivo__news__item__date'),(node => node.innerText.trim()));
+                let dataInfo = await item.$eval(('time.noticia-resultado-busca-responsivo__news__item__date'),(node => node.innerText.trim()));
 
                 if(title !== "" && url !== "") {
-                    // const data = self.parseData(dataInfo);
-                    results.push({ title, url });            
+                    const data = self.parseData(dataInfo);
+                    results.push({ title, url, data });            
                 }
             }
         }
@@ -88,23 +88,21 @@ const self = {
         return results;
     }, 
 
+    /**
+     * Extrai dados da data a partir de string
+     * 
+     * @param {string} dataInfo String contendo informação da data
+     * @returns {object} Objeto contendo dados da data de publicação 
+     */
     parseData: (dataInfo) => {
         let datetime = {}; 
         if(dataInfo) {
-            const parts = dataInfo.split(',')[1];
-            const dataSection = parts.split('⋅');
-            const data = dataSection[0].split('de');
-            const hour = dataSection[1].trim();
-            const day = data[0].trim();
-            const month = date.getMonthByName(data[1].trim());
-            const year = data[2].trim();
-            datetime = { 
-                timestamp: `${year}${month}${day}${hour.replace(":", "")}00`,
-                day,
-                month, 
-                year, 
-                hour 
-            };
+            const matches = dataInfo.match(/\d+/g).map(String); 
+            if (matches) {
+                const [ day, month, year, hour, minute ] = matches; 
+                const timestamp = `${matches.join("")}00`;
+                datetime = { day, month, year, hour, minute, timestamp };               
+            }
         }
 
         return datetime;

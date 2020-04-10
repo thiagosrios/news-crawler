@@ -41,7 +41,7 @@ const self = {
         }
         
         const timestamp = date.getDate();
-        const fullpath = `${LOG_DIR}/log-${timestamp}.txt`; 
+        const fullpath = `${LOG_DIR}/${timestamp}.log`; 
         const data = `${timestamp}: ${message}\n`;
 
         fs.appendFileSync(fullpath, data, err => {

@@ -41,7 +41,7 @@ const self = {
     typeSearch: async (search, inputSelector) => {
         await self.page.type(inputSelector, search);
         await self.page.keyboard.press('Enter');
-        await self.page.waitForNavigation(IDLE); 
+        await self.waitPageRender(); 
     }, 
 
     /**
@@ -67,9 +67,13 @@ const self = {
      */
     getTotalOfResults: async (selector) => {
         try {
+            let total = 0; 
             const element = await self.page.$eval((selector),(node => node.innerText.trim()));
-            const matches = element.replace(/\./, '').match(/\d+/g).map(Number); 
-            const total = matches.length && !isNaN(matches[0]) ? matches[0] : 0;
+            
+            if (element !== "") {
+                const matches = element.replace(/\./, '').match(/\d+/g).map(Number); 
+                total = matches.length && !isNaN(matches[0]) ? matches[0] : total;                
+            }
 
             return total;
             

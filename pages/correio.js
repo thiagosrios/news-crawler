@@ -22,9 +22,8 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        const scrapObject = await scrap.createBrowserAndSetPage(URL, { headless: true });
-        self.scrap = scrapObject;  
-        await scrapObject.typeSearch(search, INPUT_TYPE_SELECTOR);
+        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: true });
+        await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
         self.totalResults = await self.scrap.getTotalOfResults(TOTAL_RESULT_SELECTOR);
     }, 
 

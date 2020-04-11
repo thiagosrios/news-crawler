@@ -10,7 +10,6 @@ const TOTAL_RESULT_SELECTOR = 'div.noticia-resultado-busca-responsivo__header__c
  */
 const self = {
     scrap: null,
-    browser: null,
     page: null,
     totalResults: 0,
 

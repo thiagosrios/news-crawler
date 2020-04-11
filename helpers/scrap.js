@@ -23,6 +23,7 @@ const self = {
         const configuration = config ? config : { headless: true }; 
         self.browser = await puppeteer.launch(configuration);
         self.page = await self.browser.newPage(); 
+        self.page.setViewport({ width: 1360, height: 1080 });
         self.page.setUserAgent(AGENTS);
 
         // Configura página a ser acessada

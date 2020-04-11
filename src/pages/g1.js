@@ -1,7 +1,6 @@
 const scrap = require('../helpers/scrap');
 const URL = 'https://g1.globo.com';
 const INPUT_TYPE_SELECTOR = '#busca-campo';
-const site = 'G1'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -63,20 +62,61 @@ const self = {
      */
     parseResults: async () => {
         const results = [];
-        let elements = await self.scrap.page.$$('div.results__content > ul.results__list > li'); 
+        let elements = await self.scrap.page.$$('ul.results__list > li.widget.widget--card.widget--info'); 
 
         if(elements.length) {
             for(let item of elements) {
                 let link = await item.$eval('a', a => a.getAttribute('href'));
-                
-                if(link !== "") {
+                let title = await item.$eval('div.widget--info__title.product-color', a => a.innerText.trim());
+                let data = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
+                if(title !== null && data !== null) {
                     const url = link.replace("//g1", "g1");
                     // const data = self.parseData(dataInfo);
-                    results.push({ site, url });            
+                    results.push({ 
+                        site: 'G1', url, 
+                        title,
+                        data 
+                    });            
                 }
             }
         }
         
+        return results;
+    },
+    
+    /**
+     * Método usado em conjunto getResults, onde a lista de elementos
+     * a serem capturados são identificados e o conteúdo é extraído  
+     */
+    parseResultsWithEvaluate: async () => {
+        const page = self.scrap.page; 
+        
+        const results = await page.evaluate(() => {
+            let items = []; 
+            const site = 'G1';
+            const elements = document.querySelectorAll('div.results__content > ul.results__list > li.widget.widget--card.widget--info');
+            
+            if (elements) {
+                elements.forEach((element) => {
+                    let link = element.querySelector('a'); 
+                    if (link) {
+                        let url = link.getAttribute('href').replace("//g1", "g1");
+                        let title = link.querySelector('div.widget--info__title.product-color');
+                        let data = link.querySelector('div.widget--info__meta');
+                        if(title !== null && data !== null) {
+                            items.push({ 
+                                site, url, 
+                                title: title.innerText.trim(), 
+                                data: data.innerText.trim() 
+                            });
+                        }
+                    }
+                });
+            }
+
+            return items; 
+        }); 
+
         return results;
     }
 }

@@ -1,21 +1,21 @@
 const reports = require('./helpers/reports'); 
 const date = require('./helpers/date');
-const correio = require('./pages/correio');
+const page = require('./pages/cnn-brasil');
 
 (async () => {
     const start = new Date();
-    await extractCorreio();
+    await extractPage();
     const duration = date.calculateElapsedTime(start);
     console.log(`Tempo de duração: ${duration}`); 
 })();
 
-async function extractCorreio() {
+async function extractPage() {
     try {
         const search = 'covid';
-        await correio.initialize(search);
-        await correio.getResults()
-            .then((results) => reports.createReportFiles('result', results))
-            .catch(err => reports.logToFile(err.message));
+        await page.initialize(search);
+        // await page.getResults()
+        //     .then((results) => reports.createReportFiles('result', results))
+        //     .catch(err => reports.logToFile(err.message));
         
     } catch (error) {
         reports.logToFile(error.message);

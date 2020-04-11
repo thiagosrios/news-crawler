@@ -17,7 +17,8 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: false });
+        // const config = { headless: false };
+        self.scrap = await scrap.createBrowserAndSetPage(URL);
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
     }, 
 
@@ -66,7 +67,7 @@ const self = {
         if(elements.length) {
             for(let item of elements) {
                 let url = await item.$eval('a', a => a.getAttribute('href'));
-                // let title = await url.$eval('div.product-color', node => node.innerText.trim());
+                // let title = await item.$eval('a > div.product-color', node => node.innerText.trim());
                 // let dataInfo = await item.$eval('a > div.widget--info__meta', node => node.innerText.trim());
 
                 if(url !== "") {

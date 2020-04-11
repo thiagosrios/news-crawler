@@ -40,9 +40,8 @@ const self = {
             fs.mkdirSync(LOG_DIR);
         }
         
-        const timestamp = date.getDate();
-        const fullpath = `${LOG_DIR}/${timestamp}.log`; 
-        const data = `${timestamp}: ${message}\n`;
+        const fullpath = `${LOG_DIR}/${date.getDate()}.log`; 
+        const data = `${date.getTimestamp()}: ${message}\n`;
 
         fs.appendFileSync(fullpath, data, err => {
             if (err) throw err;

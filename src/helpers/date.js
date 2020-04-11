@@ -40,7 +40,7 @@ const self = {
         if (start) {
             const difference = moment(finish).diff(start);
             const duration = moment.duration(difference);
-            elapsedTime = Math.floor(duration.asHours()) + moment.utc(difference).format(":mm:ss");            
+            elapsedTime = Math.floor(duration.asHours()) + moment.utc(difference).format(":mm:ss:SSS");            
         }
 
         return elapsedTime;

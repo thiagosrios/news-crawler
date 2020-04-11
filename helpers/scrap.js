@@ -66,20 +66,15 @@ const self = {
      * @returns {Number} Quantidade de registros a ser manipulado no script
      */
     getTotalOfResults: async (selector) => {
-        try {
-            let total = 0; 
-            const element = await self.page.$eval((selector),(node => node.innerText.trim()));
-            
-            if (element !== "") {
-                const matches = element.replace(/\./, '').match(/\d+/g).map(Number); 
-                total = matches.length && !isNaN(matches[0]) ? matches[0] : total;                
-            }
-
-            return total;
-            
-        } catch (error) {
-            throw error;
+        let total = 0; 
+        const element = await self.page.$eval((selector),(node => node.innerText.trim()));
+        
+        if (element !== "") {
+            const matches = element.replace(/\./, '').match(/\d+/g).map(Number); 
+            total = matches.length && !isNaN(matches[0]) ? matches[0] : total;                
         }
+
+        return total;
     },
 }
 

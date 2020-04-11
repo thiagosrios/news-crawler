@@ -4,12 +4,20 @@
   "description": "A simple web scrap application using node",
   "main": "index.js",
   "scripts": {
+    "lint": "eslint",
+    "postlint": "echo ✅ lint valid",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "eslint": "^6.8.0",
     "moment": "^2.24.0",
     "puppeteer": "^2.1.1"
+  },
+  "devDependencies": {
+    "eslint-config-prettier": "^6.10.1",
+    "eslint-plugin-prettier": "^3.1.2",
+    "prettier": "^2.0.4"
   }
 }

@@ -40,18 +40,13 @@ const self = {
      * Obtém total de resultados para o termo pesquisado
      */
     getTotalOfResults: async () => {
-        try {
-            let total = await self.page.$eval(
-                ('div.nm-totalproducts-mobile > span'),
-                (node => node.innerText.trim())
-            );
-            total = total === 'undefined' ? 0 : Number(total);
-    
-            return total; 
+        let total = await self.page.$eval(
+            ('div.nm-totalproducts-mobile > span'),
+            (node => node.innerText.trim())
+        );
+        total = total === 'undefined' ? 0 : Number(total);
 
-        } catch (error) {
-            throw error;
-        }
+        return total; 
     },
 
     /**

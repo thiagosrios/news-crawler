@@ -1,7 +1,5 @@
 const reports = require('./helpers/reports'); 
 const date = require('./helpers/date');
-const extra = require('./pages/extra');
-const metro = require('./pages/metro'); 
 const correio = require('./pages/correio');
 
 (async () => {
@@ -19,32 +17,6 @@ async function extractCorreio() {
             .then((results) => reports.createReportFiles('result', results))
             .catch(err => reports.logToFile(err.message));
         
-    } catch (error) {
-        reports.logToFile(error.message);
-    }
-}
-
-async function extractMetro() {
-    try {
-        const search = 'covid';
-        await metro.initialize(search);
-        await metro.getResults()
-            .then((results) => reports.createReportFiles('result', results))
-            .catch(err => reports.logToFile(err.message));
-        
-    } catch (error) {
-        reports.logToFile(error.message);
-    }
-}
-
-async function extractExtra() {
-    try {
-        const search = 'cerveja';
-        await extra.initialize(search);
-        await extra.getResults()
-            .then((results) => reports.createReportFiles('result', results))
-            .catch(err => reports.logToFile(err.message));
-
     } catch (error) {
         reports.logToFile(error.message);
     }

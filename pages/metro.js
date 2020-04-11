@@ -44,17 +44,12 @@ const self = {
      * Obtém total de resultados pesquisados
      */
     getTotalOfResults: async () => {
-        try {
-            let total = await self.page.$eval(
-                ('div[class="title-section"] > h2 > b'),
-                (node => node.innerText.trim())
-            );
-            
-            return total === 'undefined' ? 0 : Number(total);
-
-        } catch (error) {
-            throw error;
-        }
+        let total = await self.page.$eval(
+            ('div[class="title-section"] > h2 > b'),
+            (node => node.innerText.trim())
+        );
+        
+        return total === 'undefined' ? 0 : Number(total);
     },
 
     /**

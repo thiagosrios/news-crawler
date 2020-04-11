@@ -1,4 +1,3 @@
-const date = require('../helpers/date'); 
 const scrap = require('../helpers/scrap');
 const reports = require('../helpers/reports');
 const URL = 'https://www.correio24horas.com.br/';

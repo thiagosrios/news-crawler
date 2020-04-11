@@ -25,6 +25,7 @@ const self = {
         self.page = await self.browser.newPage(); 
         self.page.setViewport({ width: 1360, height: 1080 });
         self.page.setUserAgent(AGENTS);
+        self.page.setDefaultNavigationTimeout(0);
 
         // Configura página a ser acessada
         await self.page.goto(url, IDLE);

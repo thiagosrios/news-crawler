@@ -1,6 +1,7 @@
 const scrap = require('../helpers/scrap');
 const URL = 'https://g1.globo.com';
 const INPUT_TYPE_SELECTOR = '#busca-campo';
+const site = 'G1'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -66,13 +67,12 @@ const self = {
 
         if(elements.length) {
             for(let item of elements) {
-                let url = await item.$eval('a', a => a.getAttribute('href'));
-                // let title = await item.$eval('a > div.product-color', node => node.innerText.trim());
-                // let dataInfo = await item.$eval('a > div.widget--info__meta', node => node.innerText.trim());
-
-                if(url !== "") {
+                let link = await item.$eval('a', a => a.getAttribute('href'));
+                
+                if(link !== "") {
+                    const url = link.replace("//g1", "g1");
                     // const data = self.parseData(dataInfo);
-                    results.push({ url });            
+                    results.push({ site, url });            
                 }
             }
         }

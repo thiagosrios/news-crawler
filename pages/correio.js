@@ -1,8 +1,8 @@
 const scrap = require('../helpers/scrap');
-const reports = require('../helpers/reports');
 const URL = 'https://www.correio24horas.com.br/';
 const INPUT_TYPE_SELECTOR = 'input[class="topo-correio__search__form__input"]'; 
 const TOTAL_RESULT_SELECTOR = 'div.noticia-resultado-busca-responsivo__header__count > span'; 
+const site = 'Correio24Horas'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -55,7 +55,6 @@ const self = {
 
         } catch (error) {
             self.scrap.closeBrowser();
-            reports.logToFile(error.message);
             throw error; 
         }
     },
@@ -77,7 +76,7 @@ const self = {
 
                 if(title !== "" && url !== "") {
                     const data = self.parseData(dataInfo);
-                    results.push({ title, url, data });            
+                    results.push({ site, title, url, data });            
                 }
             }
         }

@@ -10,14 +10,11 @@ const page = require('./pages/g1');
 })();
 
 async function extractPage() {
-    try {
-        const search = 'covid';
-        await page.initialize(search);
-        await page.getResults()
-            .then((results) => reports.createReportFiles('result', results))
-            .catch(err => reports.logToFile(`Page: G1 | ${err.message}`));
-        
-    } catch (error) {
-        reports.logToFile(error.message);
-    }
+    const search = 'covid';
+    await page.initialize(search)
+        .catch(error => reports.logToFile(`Page: G1 | ${error.message}`));
+
+    await page.getResults()
+        .then((results) => reports.createReportFiles('result', results))
+        .catch(err => reports.logToFile(`Page: G1 | ${err.message}`));
 }

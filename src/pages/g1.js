@@ -67,13 +67,12 @@ const self = {
 
         if(elements.length) {
             for(let item of elements) {
-                let link = await item.$eval('a', a => a.getAttribute('href'));
+                let url = await item.$eval('a', a => a.getAttribute('href').replace("//g1", "g1"));
                 let title = await item.$eval('div.widget--info__title.product-color', a => a.innerText.trim());
-                let data = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
+                let dataInfo = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
                 
-                if(title !== null && data !== null) {
-                    const url = link.replace("//g1", "g1");
-                    // const data = self.parseData(dataInfo);
+                if(title !== null && dataInfo !== null) {
+                    const data = self.parseData(dataInfo);
                     results.push({ site, url, title, data });            
                 }
             }

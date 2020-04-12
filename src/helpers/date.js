@@ -44,6 +44,26 @@ const self = {
         }
 
         return elapsedTime;
+    },
+
+    /**
+     * Extrai dados da data a partir de string
+     * 
+     * @param {string} date String contendo informação da data
+     * @returns {object} Objeto contendo dados da data de publicação 
+     */
+    parseData: (date) => {
+        let datetime = {}; 
+        if(date) {
+            const matches = date.match(/\d+/g).map(String); 
+            if (matches) {
+                const [ day, month, year, hour, minute ] = matches; 
+                const timestamp = `${matches.join("")}00`;
+                datetime = { day, month, year, hour, minute, timestamp };               
+            }
+        }
+
+        return datetime;
     }
 }
 

@@ -1,3 +1,4 @@
+const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const URL = 'https://www.correio24horas.com.br/';
 const INPUT_TYPE_SELECTOR = 'input[class="topo-correio__search__form__input"]'; 
@@ -75,33 +76,13 @@ const self = {
                 let dataInfo = await item.$eval(('time.noticia-resultado-busca-responsivo__news__item__date'),(node => node.innerText.trim()));
 
                 if(title !== "" && url !== "") {
-                    const data = self.parseData(dataInfo);
+                    const data = date.parseData(dataInfo);
                     results.push({ site, title, url, data });            
                 }
             }
         }
         
         return results;
-    }, 
-
-    /**
-     * Extrai dados da data a partir de string
-     * 
-     * @param {string} dataInfo String contendo informação da data
-     * @returns {object} Objeto contendo dados da data de publicação 
-     */
-    parseData: (dataInfo) => {
-        let datetime = {}; 
-        if(dataInfo) {
-            const matches = dataInfo.match(/\d+/g).map(String); 
-            if (matches) {
-                const [ day, month, year, hour, minute ] = matches; 
-                const timestamp = `${matches.join("")}00`;
-                datetime = { day, month, year, hour, minute, timestamp };               
-            }
-        }
-
-        return datetime;
     },
 }
 

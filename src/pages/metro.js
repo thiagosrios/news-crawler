@@ -110,7 +110,7 @@ const self = {
                 let dataInfo = await item.$eval(('figure > figcaption > span'),(node => node.innerText.trim()));
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
-                    const data = self.parseData(dataInfo);
+                    const data = date.parseData(dataInfo);
                     results.push({ site, title, url, date: data.timestamp });            
                 }
             }
@@ -143,27 +143,27 @@ const self = {
         await self.page.waitFor(DELAY_SCROLL); 
     }, 
 
-    parseData: (dataInfo) => {
-        let datetime = {}; 
-        if(dataInfo) {
-            const parts = dataInfo.split(',')[1];
-            const dataSection = parts.split('⋅');
-            const data = dataSection[0].split('de');
-            const hour = dataSection[1].trim();
-            const day = data[0].trim();
-            const month = date.getMonthByName(data[1].trim());
-            const year = data[2].trim();
-            datetime = { 
-                timestamp: `${year}${month}${day}${hour.replace(":", "")}00`,
-                day,
-                month, 
-                year, 
-                hour 
-            };
-        }
+    // parseData: (dataInfo) => {
+    //     let datetime = {}; 
+    //     if(dataInfo) {
+    //         const parts = dataInfo.split(',')[1];
+    //         const dataSection = parts.split('⋅');
+    //         const data = dataSection[0].split('de');
+    //         const hour = dataSection[1].trim();
+    //         const day = data[0].trim();
+    //         const month = date.getMonthByName(data[1].trim());
+    //         const year = data[2].trim();
+    //         datetime = { 
+    //             timestamp: `${year}${month}${day}${hour.replace(":", "")}00`,
+    //             day,
+    //             month, 
+    //             year, 
+    //             hour 
+    //         };
+    //     }
 
-        return datetime;
-    },
+    //     return datetime;
+    // },
 }
 
 module.exports = self;

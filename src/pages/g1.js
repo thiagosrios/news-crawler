@@ -1,3 +1,4 @@
+const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const URL = 'https://g1.globo.com';
 const INPUT_TYPE_SELECTOR = '#busca-campo';
@@ -72,7 +73,7 @@ const self = {
                 let dataInfo = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
                 
                 if(title !== null && dataInfo !== null) {
-                    const data = self.parseData(dataInfo);
+                    const data = date.parseData(dataInfo);
                     results.push({ site, url, title, data });            
                 }
             }

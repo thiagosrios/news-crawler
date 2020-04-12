@@ -1,4 +1,13 @@
 const moment = require('moment');
+const ptBrDatetimeFormat = "DD/MM/YYYY HH:mm:ss"; 
+const unitOfTimes = {
+    anos: 'years',
+    meses: 'months',
+    dias: 'days',
+    horas: 'hours',
+    minutos: 'minutos',
+    segundos: 'seconds'
+}; 
 
 const self = {
     
@@ -47,7 +56,7 @@ const self = {
     },
 
     /**
-     * Extrai dados da data a partir de string
+     * Extrai dados da data a partir de string no formato dd/mm/yyyy hh:mm
      * 
      * @param {string} date String contendo informação da data
      * @returns {object} Objeto contendo dados da data de publicação 
@@ -55,15 +64,69 @@ const self = {
     parseData: (date) => {
         let datetime = {}; 
         if(date) {
-            const matches = date.match(/\d+/g).map(String); 
-            if (matches) {
-                const [ day, month, year, hour, minute ] = matches; 
-                const timestamp = `${matches.join("")}00`;
-                datetime = { day, month, year, hour, minute, timestamp };               
+            if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g)) {
+                datetime = self.extractDate(date);
+            } else {
+                datetime = self.extractDateFromText(date);
             }
         }
 
         return datetime;
+    }, 
+
+    /**
+     * Define um datetime a partir do texto no formato DD/MM/YYYY hh:mm:ss
+     *      
+     * @param {string} date String contendo informação da data
+     * @returns {object} Objeto contendo dados da data de publicação 
+     */
+    extractDate: (date) => {
+        let datetime = {}; 
+        const parts = date.match(/\d+/g).map(String); 
+        if (parts) {
+            const [ day, month, year, hour, minute ] = parts; 
+            const timestamp = `${parts.join("")}00`;
+            datetime = { day, month, year, hour, minute, timestamp };               
+        }
+
+        return datetime;
+    },
+
+    /**
+     * Define um datetime a partir do texto exibido, se não estiver no formato DD/MM/YYYY hh:mm:ss
+     *      
+     * @param {string} date String contendo informação da data
+     * @returns {object} Objeto contendo dados da data de publicação 
+     */
+    extractDateFromText: (date) => {
+        let datetime = {}; 
+        const matches = date.match(/\d+/g).map(String);
+        
+        if(matches) {
+            const value = matches[0]; 
+            const unit = self.getUnifOfTime(date); 
+            const subtract = moment().subtract(value, unit); 
+            datetime = { subtract };
+            datetime.timestamp = subtract.format(ptBrDatetimeFormat);
+        }
+
+        return datetime; 
+    }, 
+
+    /**
+     * Extrai a unidade de tempo a partir do texto enviado
+     * 
+     * @param {string} text Texto a ser reconhecido
+     */
+    getUnifOfTime: (text) => {
+        const units = Object.keys(unitOfTimes);
+        for (let i = 0; i < units.length; i++) {
+            if (text.indexOf(units[i]) > -1) {
+                return unitOfTimes[units[i]];
+            }
+        }
+
+        return 'hours'; 
     }
 }
 

@@ -6,7 +6,7 @@ const page = require('./pages/g1');
     const start = new Date();
     await extractPage();
     const duration = date.calculateElapsedTime(start);
-    console.log(`Tempo de duração: ${duration}`); 
+    reports.logToFile(`Início: ${start.toISOString()} - Tempo de duração: ${duration}`, 'info');
 })();
 
 async function extractPage() {

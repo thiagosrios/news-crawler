@@ -35,12 +35,12 @@ const self = {
      * 
      * @param {*} message Conteúdo que deve ser escrito no arquivo
      */
-    logToFile(message) {
+    logToFile(message, type = 'error') {
         if (!fs.existsSync(LOG_DIR)) {
             fs.mkdirSync(LOG_DIR);
         }
         
-        const fullpath = `${LOG_DIR}/${date.getDate()}.log`; 
+        const fullpath = `${LOG_DIR}/${type}-${date.getDate()}.log`; 
         const data = `${date.getTimestamp()}: ${message}\n`;
 
         fs.appendFileSync(fullpath, data, err => {

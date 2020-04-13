@@ -2,13 +2,13 @@ const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const URL = 'https://g1.globo.com';
 const INPUT_TYPE_SELECTOR = '#busca-campo';
-const site = 'G1'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
  * página através do uso da biblioteca puppeter
  */
 const self = {
+    site: 'G1',
     scrap: null,
     page: null,
 
@@ -74,7 +74,7 @@ const self = {
                 
                 if(title !== null && dataInfo !== null) {
                     const data = date.parseData(dataInfo);
-                    results.push({ site, url, title, data });            
+                    results.push({ site: self.site, url, title, date: data.timestamp });            
                 }
             }
         }

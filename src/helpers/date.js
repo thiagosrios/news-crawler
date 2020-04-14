@@ -82,8 +82,10 @@ const self = {
      */
     extractDate: (date) => {
         let datetime = {}; 
-        const parts = date.match(/\d+/g).map(String); 
-        if (parts) {
+        const matches = date.match(/\d+/g); 
+
+        if (matches) {
+            const parts = matches.map(String);
             const [ day, month, year, hour, minute ] = parts; 
             const timestamp = `${parts.join("")}00`;
             datetime = { day, month, year, hour, minute, timestamp };               
@@ -100,10 +102,11 @@ const self = {
      */
     extractDateFromText: (date) => {
         let datetime = {}; 
-        const matches = date.match(/\d+/g).map(String);
-        
+        const matches = date.match(/\d+/g);
+
         if(matches) {
-            const value = matches[0]; 
+            const parts = matches.map(String);
+            const value = parts[0]; 
             const unit = self.getUnifOfTime(date); 
             const subtract = moment().subtract(value, unit); 
             datetime = { subtract };

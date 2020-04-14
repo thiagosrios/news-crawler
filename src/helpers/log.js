@@ -12,9 +12,8 @@ const self = {
      * Verifica inicialmente a existência de diretório principal para gravação dos arquivo
      * e em seguida, formata os dados para criação e escrita dos arquivos
      *  
-     * @param {*} directory Nome do diretório onde deve ser gravado o arquivo
-     * @param {*} filename Nome do arquivo a ser criado (formato json)
-     * @param {*} content Conteúdo que deve ser escrito no arquivo
+     * @param {string} filename Nome do arquivo a ser criado (formato json)
+     * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
         if (!fs.existsSync(DIR)) {
@@ -33,9 +32,10 @@ const self = {
     /**
      * Cria arquivo de log com os erros de processamento das páginas
      * 
-     * @param {*} message Conteúdo que deve ser escrito no arquivo
+     * @param {string} message Conteúdo que deve ser escrito no arquivo
+     * @param {string} type Tipo de arquivo de log a ser criado
      */
-    logToFile(message, type = 'error') {
+    logToFile: (message, type = 'error') => {
         if (!fs.existsSync(LOG_DIR)) {
             fs.mkdirSync(LOG_DIR);
         }
@@ -46,7 +46,25 @@ const self = {
         fs.appendFileSync(fullpath, data, err => {
             if (err) throw err;
         });
-    }
+    }, 
+
+    /**
+     * Escreve arquivo de log de erro obtendo tipo de erro, 
+     * nome do arquivo e número da linha onde o erro foi disparado
+     * 
+     * @param {object} error Exception gerada para criação do log
+     */
+    logError: (error) => {
+        if (error && error.stack) {
+            const stack = error.stack;
+            const lines = stack.split('\n');
+            if (lines) {
+                const message = lines[0];
+                const line = lines[1].trim(); 
+                self.logToFile(`${message} | Line: ${line}`);
+            }
+        }
+    },
 }
 
 module.exports = self;

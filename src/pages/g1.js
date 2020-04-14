@@ -19,8 +19,8 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        // const config = { headless: false };
-        self.scrap = await scrap.createBrowserAndSetPage(URL);
+        const config = { headless: false };
+        self.scrap = await scrap.createBrowserAndSetPage(URL, config);
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
     }, 
 
@@ -32,22 +32,24 @@ const self = {
     getResults: async () => {
         let results = []; 
         let existContent = true; 
-        
+        let count = 0; 
+
         try {
             do {
                 const new_results = await self.parseResults(); 
                 results = [ ...results, ...new_results ];
+                count++;
+                const nextButton = await self.scrap.page.$('div.pagination.widget > a');
                 
-                // const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
-                // if(nextButton) {
-                //     await nextButton.click();
-                //     await self.scrap.waitPageRender();
-                // } else {
-                existContent = false;
-                break; 
-                // }
+                if(nextButton && count <=2) {
+                    await nextButton.click();
+                    await self.scrap.waitPageRender();
+                } else {
+                    existContent = false;
+                    break; 
+                }
 
-            } while(existContent);             
+            } while(existContent);              
             
             self.scrap.closeBrowser();
             return results; 
@@ -80,7 +82,20 @@ const self = {
         }
         
         return results;
-    }
+    },
+
+    /**
+     * Verifica elemento indicativo de encerramento de notícias para a página,
+     * para determinar a execução da rolagem por mais conteúdo
+     */
+    hasFinishResults: async () => {
+        let hasNoContent = await self.scrap.page.$$('div#infinitScrollData > p[class="alert alert-warning"]');
+        if(hasNoContent.length === 0) {
+            return true;
+        }
+
+        return false;
+    },
 }
 
 module.exports = self;

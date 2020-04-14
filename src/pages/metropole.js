@@ -21,7 +21,6 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        // const config = { headless: false };
         self.scrap = await scrap.createBrowserAndSetPage(URL);
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
         // self.totalResults = await self.scrap.getTotalOfResults('div[class="title-section"] > h2 > b');
@@ -34,20 +33,20 @@ const self = {
      */
     getResults: async () => {
         let results = []; 
-        // let existContent = false; 
+        let existContent = false; 
         
         try {
-            // do {
-            //     let existContent = await self.hasFinishResults();
+            do {
+                let existContent = await self.hasFinishResults();
                 
-            //     if(existContent) {
-            //         await self.scrollPage();
-            //     } else {
-            results = await self.parseResults();
-            //         break;
-            //     }
+                if(existContent) {
+                    await self.scrollPage();
+                } else {
+                    results = await self.parseResults();
+                    break;
+                }
 
-            // } while(existContent);             
+            } while(existContent);             
             
             self.scrap.closeBrowser();
             return results; 

@@ -2,7 +2,7 @@ const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const URL = 'https://www.correio24horas.com.br/';
 const INPUT_TYPE_SELECTOR = 'input[class="topo-correio__search__form__input"]'; 
-const TOTAL_RESULT_SELECTOR = 'div.noticia-resultado-busca-responsivo__header__count > span'; 
+// const TOTAL_RESULT_SELECTOR = 'div.noticia-resultado-busca-responsivo__header__count > span'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -20,9 +20,9 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: true });
+        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: false });
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
-        self.totalResults = await self.scrap.getTotalOfResults(TOTAL_RESULT_SELECTOR);
+        // self.totalResults = await self.scrap.getTotalOfResults(TOTAL_RESULT_SELECTOR);
     }, 
 
     /**
@@ -33,7 +33,7 @@ const self = {
     getResults: async () => {
         let results = []; 
         let existContent = true; 
-        
+
         try {
             do {
                 const new_results = await self.parseResults(); 

@@ -3,15 +3,14 @@ const scrap = require('../helpers/scrap');
 const URL = 'https://www.metro1.com.br/';
 const INPUT_TYPE_SELECTOR = 'div.busca > form > input[name=busca]';
 const DELAY_SCROLL = 300;
-const site = 'Metrópole'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
  * página através do uso da biblioteca puppeter
  */
 const self = {
+    site: 'Metrópole',
     scrap: null,
-    page: null,
     totalResults: 0,
 
     /**
@@ -74,7 +73,7 @@ const self = {
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
                     const data = date.parseData(dataInfo);
-                    results.push({ site, title, url, date: data.timestamp });            
+                    results.push({ site: self.site, title, url, date: data.timestamp });            
                 }
             }
         }

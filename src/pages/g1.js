@@ -10,7 +10,6 @@ const INPUT_TYPE_SELECTOR = '#busca-campo';
 const self = {
     site: 'G1',
     scrap: null,
-    page: null,
 
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
@@ -39,8 +38,8 @@ const self = {
                 const new_results = await self.parseResults(); 
                 results = [ ...results, ...new_results ];
                 count++;
-                const nextButton = await self.scrap.page.$('div.pagination.widget > a');
                 
+                const nextButton = await self.scrap.page.$('div.pagination.widget > a');
                 if(nextButton && count <=2) {
                     await nextButton.click();
                     await self.scrap.waitPageRender();
@@ -82,20 +81,7 @@ const self = {
         }
         
         return results;
-    },
-
-    /**
-     * Verifica elemento indicativo de encerramento de notícias para a página,
-     * para determinar a execução da rolagem por mais conteúdo
-     */
-    hasFinishResults: async () => {
-        let hasNoContent = await self.scrap.page.$$('div#infinitScrollData > p[class="alert alert-warning"]');
-        if(hasNoContent.length === 0) {
-            return true;
-        }
-
-        return false;
-    },
+    }
 }
 
 module.exports = self;

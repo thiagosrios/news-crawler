@@ -76,7 +76,7 @@ const self = {
 
                 if(title !== "" && url !== "") {
                     const data = date.parseData(dataInfo);
-                    results.push({ site: self.site, title, url, data });            
+                    results.push({ site: self.site, title, url, date: data.timestamp });            
                 }
             }
         }

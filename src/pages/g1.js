@@ -40,7 +40,7 @@ const self = {
                 count++;
                 
                 const nextButton = await self.scrap.page.$('div.pagination.widget > a');
-                if(nextButton && count <=2) {
+                if(nextButton && count < 2) {
                     await nextButton.click();
                     await self.scrap.waitPageRender();
                 } else {

@@ -2,7 +2,7 @@ const date = require('../helpers/date');
 const scrap = require('../helpers/scrap');
 const URL = 'https://www.metro1.com.br/';
 const INPUT_TYPE_SELECTOR = 'div.busca > form > input[name=busca]';
-const DELAY_SCROLL = 300;
+// const TOTAL_RESULT_SELECTOR = 'div[class="title-section"] > h2 > b'; 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -11,7 +11,6 @@ const DELAY_SCROLL = 300;
 const self = {
     site: 'Metrópole',
     scrap: null,
-    totalResults: 0,
 
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
@@ -22,7 +21,6 @@ const self = {
     initialize: async (search) => {
         self.scrap = await scrap.createBrowserAndSetPage(URL);
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
-        // self.totalResults = await self.scrap.getTotalOfResults('div[class="title-section"] > h2 > b');
     }, 
 
     /**
@@ -39,7 +37,7 @@ const self = {
                 let existContent = await self.hasFinishResults();
                 
                 if(existContent) {
-                    await self.scrollPage();
+                    await self.scrap.scrollPage();
                 } else {
                     results = await self.parseResults();
                     break;
@@ -92,18 +90,7 @@ const self = {
         }
 
         return false;
-    },
-
-    /**
-     * Executa rolagem da página para permitir a captura de mais informações 
-     * através da função de scrollHeight 
-     */
-    scrollPage: async () => {
-        let previousHeight = await self.scrap.page.evaluate('document.body.scrollHeight');
-        await self.scrap.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');
-        await self.scrap.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
-        await self.scrap.page.waitFor(DELAY_SCROLL); 
-    }, 
+    }
 }
 
 module.exports = self;

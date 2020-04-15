@@ -11,7 +11,6 @@ const INPUT_TYPE_SELECTOR = 'input[class="topo-correio__search__form__input"]';
 const self = {
     site: 'Correio24Horas',
     scrap: null,
-    totalResults: 0,
 
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
@@ -22,7 +21,6 @@ const self = {
     initialize: async (search) => {
         self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: false });
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
-        // self.totalResults = await self.scrap.getTotalOfResults(TOTAL_RESULT_SELECTOR);
     }, 
 
     /**
@@ -42,7 +40,7 @@ const self = {
                 const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
                 if(nextButton) {
                     await nextButton.click();
-                    await self.scrap.waitPageRender();
+                    await self.scrap.page.waitFor(300);
                 } else {
                     existContent = false;
                     break; 

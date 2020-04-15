@@ -1,6 +1,7 @@
 const puppeteer = require('puppeteer');
 const IDLE = { waitUntil: 'networkidle0' }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
+const DELAY_SCROLL = 300;
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -77,6 +78,17 @@ const self = {
         }
 
         return total;
+    },
+
+    /**
+     * Executa rolagem da página para permitir a captura de mais informações 
+     * através da função de scrollHeight 
+     */
+    scrollPage: async () => {
+        let previousHeight = await self.page.evaluate('document.body.scrollHeight');
+        await self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');
+        await self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
+        await self.page.waitFor(DELAY_SCROLL); 
     },
 }
 

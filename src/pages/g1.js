@@ -18,8 +18,7 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        const config = { headless: false };
-        self.scrap = await scrap.createBrowserAndSetPage(URL, config);
+        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: true });
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
     }, 
 
@@ -31,18 +30,15 @@ const self = {
     getResults: async () => {
         let results = []; 
         let existContent = true; 
-        let count = 0; 
 
         try {
             do {
                 const new_results = await self.parseResults(); 
                 results = [ ...results, ...new_results ];
-                count++;
                 
                 const nextButton = await self.scrap.page.$('div.pagination.widget > a');
-                if(nextButton && count < 2) {
-                    await nextButton.click();
-                    await self.scrap.waitPageRender();
+                if(nextButton && results.length < 50) {
+                    await self.scrap.scrollPage();
                 } else {
                     existContent = false;
                     break; 

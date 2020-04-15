@@ -34,7 +34,7 @@ const self = {
         
         try {
             do {
-                let existContent = await self.hasFinishResults();
+                existContent = await self.hasFinishResults();
                 
                 if(existContent) {
                     await self.scrap.scrollPage();

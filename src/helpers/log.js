@@ -1,8 +1,8 @@
 const fs = require('fs')
 const date = require('./date'); 
 
-const DIR = 'results';
-const LOG_DIR = 'logs';
+const DIR = 'tmp/results';
+const LOG_DIR = 'tmp/logs';
 const EXTENSION = 'json'; 
 
 const self = {

@@ -60,16 +60,48 @@ const self = {
      * @param {object} error Exception gerada para criação do log
      */
     logError: (error) => {
+        let message = self.getErrorMessage(error);
+        self.logToFile(message);
+    },
+
+    /**
+     * Retorna tipo de erro, nome do arquivo e número da linha
+     * a partir de uma exception disparada 
+     * 
+     * @param {object} error Exception gerada para criação do log
+     * @returns {string} Mensagem de erro a partir da stack
+     */
+    getErrorMessage: (error) => {
+        let errorMessage = "";
+
         if (error && error.stack) {
             const stack = error.stack;
             const lines = stack.split('\n');
             if (lines) {
                 const message = lines[0];
                 const line = lines[1].trim(); 
-                self.logToFile(`${message} | Line: ${line}`);
+                errorMessage = `${message} | Line: ${line}`;
             }
         }
+
+        return errorMessage;
     },
+
+    /**
+     * Realiza leitura de diretório, retornando array 
+     * com lista de aruivos/diretórios internos
+     * 
+     * @param {string} dir Nome do diretório a ser criado
+     * @returns {Array} Lista de arquivos do diretório lido
+     */
+    readDirectory: (dir) => {
+        let files = [];
+        if (fs.existsSync(dir)) {
+            files = fs.readdirSync(dir);
+        }
+
+        return files; 
+    }
 }
 
 module.exports = self;

@@ -87,8 +87,8 @@ const self = {
         if (matches) {
             const parts = matches.map(String);
             const [ day, month, year, hour, minute ] = parts; 
-            const timestamp = `${parts.join("")}00`;
-            datetime = { day, month, year, hour, minute, timestamp };               
+            datetime = { day, month, year, hour, minute, second: 0 }; 
+            datetime.timestamp = moment(datetime).format(ptBrDatetimeFormat);              
         }
 
         return datetime;

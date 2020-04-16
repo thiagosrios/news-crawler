@@ -1,7 +1,7 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
 const comparable = require('./helpers/comparable');
-const page = require('./pages/metropole');
+const page = require('./pages/g1');
 
 (async () => {
     const start = new Date();

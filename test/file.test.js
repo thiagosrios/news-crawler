@@ -33,4 +33,17 @@ describe('File Helper', () => {
             assert.notEqual(content, "");
         });
     });
+
+    describe('getResultFile', () => {
+        it('deve ler conteúdo do arquivo', () => {
+            const files = fileHelper.readDirectory('tmp/results');
+            const file = `tmp/results/${files[0]}`;
+            const content = fileHelper.readFile(file);
+            const json = JSON.parse(content); 
+            const last = json[0];
+            assert.notEqual(content, "");
+            assert.notEqual(last, null);
+            assert.notEqual(last.title, null);
+        });
+    });
 });

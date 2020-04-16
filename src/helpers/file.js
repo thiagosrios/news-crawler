@@ -15,7 +15,8 @@ const self = {
 
     /**
      * Cria arquivo no caminho especificado por filename
-     *  
+     * 
+     * @param {string} directory Nome do diretório onde o arquivo será criado
      * @param {string} filename Nome do arquivo a ser criado
      * @param {object} data Conteúdo que deve ser escrito no arquivo
      */
@@ -32,7 +33,8 @@ const self = {
 
     /**
      * Cria arquivo no caminho especificado por filename
-     *  
+     * 
+     * @param {string} directory Nome do diretório onde o arquivo está localizado
      * @param {string} filename Nome do arquivo a ser criado
      * @param {object} data Conteúdo que deve ser escrito no arquivo
      */
@@ -61,6 +63,23 @@ const self = {
         }
 
         return files; 
+    },
+
+    /**
+     * Realiza a leitura do arquivo informando, retornando string do conteúdo
+     * 
+     * @param {string} filepath Caminho do arquivo a ser lido
+     * @returns {string} Conteúdo do arquivo
+     */
+    readFile: (filepath) => {
+        let content = "";
+        if(fs.existsSync(filepath)) {
+            content = fs.readFileSync(filepath, { encoding: 'utf8' }, (err) => { 
+                if(err) throw err; 
+            });
+        }
+
+        return content;
     }
 }
 

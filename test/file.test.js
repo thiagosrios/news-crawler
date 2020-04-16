@@ -1,5 +1,3 @@
-/* eslint-disable func-style */
-/* eslint-disable no-undef */
 const assert = require('assert');
 const fileHelper = require('../src/helpers/file'); 
 

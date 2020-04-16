@@ -22,7 +22,7 @@
                 "--timeout",
                 "999999",
                 "--colors",
-                "${workspaceFolder}/test"
+                "${workspaceFolder}/test/"
             ],
             "internalConsoleOptions": "openOnSessionStart",
             "skipFiles": [

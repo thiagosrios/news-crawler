@@ -1,5 +1,3 @@
-/* eslint-disable func-style */
-/* eslint-disable no-undef */
 const assert = require('assert');
 const log = require('../src/helpers/log'); 
 const file = require('../src/helpers/file');

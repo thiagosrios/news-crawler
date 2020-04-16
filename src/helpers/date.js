@@ -29,7 +29,7 @@ const self = {
      * Retorno número do mês a partir do nome em Pt-Br
      * 
      * @param {string} monthName Nome do mês em português
-     * @returns {number} Número correspondente ao mês buscado 
+     * @returns {number} Número correspondente ao mês informado 
      */
     getMonthByName: (monthName) => {
         moment.locale('pt'); 

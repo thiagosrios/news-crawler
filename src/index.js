@@ -1,6 +1,5 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
-const comparable = require('./helpers/comparable');
 const page = require('./pages/correio');
 
 (async () => {
@@ -21,8 +20,7 @@ async function extractPage() {
         .then((results) => { 
             total = results.length;
             if(total) {
-                const data = results.sort(comparable.sortByDateDesc);
-                log.createReportFiles('result', data);
+                log.createReportFiles('result', results);
             }
         })
         .catch(error => log.logError(error));

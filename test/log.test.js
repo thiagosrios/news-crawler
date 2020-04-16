@@ -2,6 +2,7 @@
 /* eslint-disable no-undef */
 const assert = require('assert');
 const log = require('../src/helpers/log'); 
+const file = require('../src/helpers/file');
 
 const getErrorException = () => {
     const exception = new TypeError();
@@ -19,30 +20,10 @@ describe('Log Helper', () => {
         });
     });
 
-    describe('readDirectory', () => {
-        it('deve ler diretório de resultados', () => {
-            const files = log.readDirectory('tmp/results');
-            assert.notEqual(files.length, null);
-        });
-
-        it('deve ler diretório de logs', () => {
-            const files = log.readDirectory('tmp/logs');
-            assert.notEqual(files.length, null);
-        });
-    });
-
-    describe('checkDirectory', () => {
-        it('deve verificar existência de diretório', () => {
-            log.checkDirectory('tmp');
-            const files = log.readDirectory('tmp');
-            assert.notEqual(files.length, null);
-        });
-    });
-
     describe('logToFile', () => {
         it('deve criar arquivo de log com erro', () => {
             log.logToFile(getErrorException());
-            const files = log.readDirectory('tmp/logs');
+            const files = file.readDirectory('tmp/logs');
             assert.notEqual(files.length, null);
         });
     });

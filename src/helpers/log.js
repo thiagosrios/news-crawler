@@ -1,22 +1,9 @@
-const fs = require('fs')
 const date = require('./date'); 
+const file = require('./file'); 
 
-const DIR = 'tmp/results';
-const LOG_DIR = 'tmp/logs';
-const EXTENSION = 'json'; 
-
-const self = {
-
-    /**
-     * Verifica existência do diretório e se não existir, cria de maneira recursiva
-     * 
-     * @param {string} dir Nome do diretório a ser criado
-     */
-    checkDirectory: (dir) => {
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
-    },
+const self = {    
+    RESULT_DIR: 'tmp/results',
+    LOG_DIR: 'tmp/logs',
 
     /**
      * Cria arquivo 'result' com representação em JSON dos resultados obtidos no scrap
@@ -27,14 +14,9 @@ const self = {
      * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
-        self.checkDirectory(DIR);
-        const timestamp = date.getTimestamp();
-        const fullpath = `${DIR}/${filename}-${timestamp}.${EXTENSION}`; 
+        const fullpath = `${filename}-${date.getTimestamp()}.json`; 
         const data = JSON.stringify(content, null, 4); 
-    
-        fs.writeFileSync(fullpath, data, err => {
-            if (err) throw err;
-        });
+        file.createFile(self.RESULT_DIR, fullpath, data);
     },
 
     /**
@@ -44,13 +26,9 @@ const self = {
      * @param {string} type Tipo de arquivo de log a ser criado
      */
     logToFile: (message, type = 'error') => {
-        self.checkDirectory(LOG_DIR);
-        const fullpath = `${LOG_DIR}/${type}-${date.getDate()}.log`; 
+        const filename = `${type}-${date.getDate()}.log`; 
         const data = `${date.getTimestamp()}: ${message}\n`;
-
-        fs.appendFileSync(fullpath, data, err => {
-            if (err) throw err;
-        });
+        file.writeToFile(self.LOG_DIR, filename, data);
     }, 
 
     /**
@@ -85,22 +63,6 @@ const self = {
         }
 
         return errorMessage;
-    },
-
-    /**
-     * Realiza leitura de diretório, retornando array 
-     * com lista de aruivos/diretórios internos
-     * 
-     * @param {string} dir Nome do diretório a ser criado
-     * @returns {Array} Lista de arquivos do diretório lido
-     */
-    readDirectory: (dir) => {
-        let files = [];
-        if (fs.existsSync(dir)) {
-            files = fs.readdirSync(dir);
-        }
-
-        return files; 
     }
 }
 

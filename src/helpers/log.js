@@ -8,6 +8,17 @@ const EXTENSION = 'json';
 const self = {
 
     /**
+     * Verifica existência do diretório e se não existir, cria de maneira recursiva
+     * 
+     * @param {string} dir Nome do diretório a ser criado
+     */
+    checkDirectory: (dir) => {
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+    },
+
+    /**
      * Cria arquivo 'result' com representação em JSON dos resultados obtidos no scrap
      * Verifica inicialmente a existência de diretório principal para gravação dos arquivo
      * e em seguida, formata os dados para criação e escrita dos arquivos
@@ -16,10 +27,7 @@ const self = {
      * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
-        if (!fs.existsSync(DIR)) {
-            fs.mkdirSync(DIR);
-        }
-    
+        self.checkDirectory(DIR);
         const timestamp = date.getTimestamp();
         const fullpath = `${DIR}/${filename}-${timestamp}.${EXTENSION}`; 
         const data = JSON.stringify(content, null, 4); 
@@ -36,10 +44,7 @@ const self = {
      * @param {string} type Tipo de arquivo de log a ser criado
      */
     logToFile: (message, type = 'error') => {
-        if (!fs.existsSync(LOG_DIR)) {
-            fs.mkdirSync(LOG_DIR);
-        }
-        
+        self.checkDirectory(LOG_DIR);
         const fullpath = `${LOG_DIR}/${type}-${date.getDate()}.log`; 
         const data = `${date.getTimestamp()}: ${message}\n`;
 

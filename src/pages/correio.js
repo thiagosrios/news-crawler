@@ -19,7 +19,7 @@ const self = {
      * de enter é executado. 
      */
     initialize: async (search) => {
-        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: false });
+        self.scrap = await scrap.createBrowserAndSetPage(URL, { headless: true });
         await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
     }, 
 
@@ -38,9 +38,9 @@ const self = {
                 results = [ ...results, ...new_results ];
                 
                 const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
-                if(nextButton) {
+                if(nextButton && results.length <= 500) {
                     await nextButton.click();
-                    await self.scrap.page.waitFor(300);
+                    await self.scrap.waitPageRender();
                 } else {
                     existContent = false;
                     break; 

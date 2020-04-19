@@ -39,7 +39,7 @@ const self = {
                 results = [ ...results, ...new_results ];
                 
                 const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
-                if(nextButton && new_results.length > 0 && results.length <= 9) {
+                if(nextButton && new_results.length > 0) {
                     await nextButton.click();
                     await self.scrap.waitPageRender();
                 } else {

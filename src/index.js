@@ -1,7 +1,7 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
 const file = require('./helpers/file');
-const page = require('./pages/correio');
+const page = require('./pages/g1');
 
 (async () => {
     const start = new Date();

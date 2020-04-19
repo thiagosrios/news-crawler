@@ -1,5 +1,6 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
+const file = require('./helpers/file');
 const page = require('./pages/correio');
 
 (async () => {
@@ -12,11 +13,12 @@ const page = require('./pages/correio');
 async function extractPage() {
     const search = 'covid';
     let total = 0;
-    
+    const last = file.getMoreRecentResult(); 
+
     await page.initialize(search)
         .catch(error => log.logError(error));
 
-    await page.getResults()
+    await page.getResults(last)
         .then((results) => { 
             total = results.length;
             if(total) {

@@ -28,17 +28,18 @@ const self = {
      * retornando um array com os objetos estruturados com as 
      * informações 
      */
-    getResults: async () => {
+    getResults: async (last = null) => {
         let results = []; 
         let existContent = true; 
 
         try {
             do {
-                const new_results = await self.parseResults(); 
+                let new_results = await self.parseResults();  
+                new_results = self.filterLastResults(last, new_results);
                 results = [ ...results, ...new_results ];
                 
                 const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
-                if(nextButton) {
+                if(nextButton && new_results.length > 0 && results.length <= 9) {
                     await nextButton.click();
                     await self.scrap.waitPageRender();
                 } else {
@@ -81,6 +82,23 @@ const self = {
         
         return results;
     },
+
+    /**
+     * Filtra array de resultados removendo resultados já processados
+     * 
+     * @param {object} last Objeto contendo o útltimo resultado processado pelo crawler
+     * @param {object} results Resultados lidos na página para processamento
+     * @returns {object} Array de registros filtrados
+     */
+    filterLastResults: (last, results) => {
+        let new_results = results;
+        if(last !== null) {
+            const existentKey = results.findIndex((result) => result.title === last.title); 
+            new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
+        }
+
+        return new_results;
+    }
 }
 
 module.exports = self;

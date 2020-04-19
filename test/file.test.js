@@ -25,23 +25,21 @@ describe('File Helper', () => {
 
     describe('readFile', () => {
         it('deve ler conteúdo do arquivo', () => {
-            fileHelper.createFile('tmp/logs', 'logs', 'Teste');
+            fileHelper.createFile('tmp/logs', 'test.txt', 'Teste');
             const files = fileHelper.readDirectory('tmp/logs');
             const file = `tmp/logs/${files[0]}`;
             const content = fileHelper.readFile(file);
-            
             assert.notEqual(content, "");
         });
     });
 
-    describe('getResultFile', () => {
-        it('deve ler conteúdo do arquivo', () => {
-            const files = fileHelper.readDirectory('tmp/results');
-            const file = `tmp/results/${files[0]}`;
-            const content = fileHelper.readFile(file);
-            const json = JSON.parse(content); 
-            const last = json[0];
-            assert.notEqual(content, "");
+    describe('getMoreRecentResult', () => {
+        it('deve retornar o resultado mais recente dos arquivos', () => {
+            const data = [{title:"title1"},{title:"title2"}];
+            fileHelper.createFile('tmp/results', 'test-results.json', JSON.stringify(data, null, 4));
+            const last = fileHelper.getMoreRecentResult();
+            
+            assert.notEqual(last, "");
             assert.notEqual(last, null);
             assert.notEqual(last.title, null);
         });

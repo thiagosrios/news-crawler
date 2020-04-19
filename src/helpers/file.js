@@ -18,7 +18,7 @@ const self = {
      * 
      * @param {string} directory Nome do diretório onde o arquivo será criado
      * @param {string} filename Nome do arquivo a ser criado
-     * @param {object} data Conteúdo que deve ser escrito no arquivo
+     * @param {string} data Conteúdo que deve ser escrito no arquivo
      */
     createFile: (directory, filename, data) => {
         self.checkDirectory(directory);
@@ -80,6 +80,27 @@ const self = {
         }
 
         return content;
+    },
+
+    /**
+     * Retorna primeiro registro dos arquivos de report, 
+     * geralmente o registro mais atual das páginas 
+     * 
+     * @returns {object} Objeto com primeiro resultado do arquivo
+     */
+    getMoreRecentResult: () => {
+        let last = null; 
+        const folder = 'tmp/results';
+        const files = self.readDirectory(folder);
+
+        if (files.length) {
+            const file = `${folder}/${files[0]}`;
+            const content = self.readFile(file);
+            const json = JSON.parse(content); 
+            last = json[0];
+        }
+
+        return last;
     }
 }
 

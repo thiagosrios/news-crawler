@@ -14,25 +14,8 @@ const self = {
     },
 
     /**
-     * Cria arquivo no caminho especificado por filename
-     * 
-     * @param {string} directory Nome do diretório onde o arquivo será criado
-     * @param {string} filename Nome do arquivo a ser criado
-     * @param {string} data Conteúdo que deve ser escrito no arquivo
-     */
-    createFile: (directory, filename, data) => {
-        self.checkDirectory(directory);
-        const fullpath = `${directory}/${filename}`;
-
-        if (!fs.existsSync(fullpath)) {
-            fs.writeFileSync(fullpath, data, err => {
-                if (err) throw err;
-            });
-        }
-    },
-
-    /**
-     * Cria arquivo no caminho especificado por filename
+     * Escreve conteúdo informado em data no arquivo especificado por directory 
+     * e filename. Se o arquivo não existir, cria um novo e escreve conteúdo 
      * 
      * @param {string} directory Nome do diretório onde o arquivo está localizado
      * @param {string} filename Nome do arquivo a ser criado
@@ -44,6 +27,10 @@ const self = {
 
         if (fs.existsSync(fullpath)) {
             fs.appendFileSync(fullpath, data, err => {
+                if (err) throw err;
+            });
+        } else {
+            fs.writeFileSync(fullpath, data, err => {
                 if (err) throw err;
             });
         }

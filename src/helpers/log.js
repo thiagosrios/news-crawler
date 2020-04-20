@@ -16,7 +16,7 @@ const self = {
     createReportFiles: (filename, content) => {
         const fullpath = `${filename}-${date.getTimestamp()}.json`; 
         const data = JSON.stringify(content, null, 4); 
-        file.createFile(self.RESULT_DIR, fullpath, data);
+        file.writeToFile(self.RESULT_DIR, fullpath, data);
     },
 
     /**

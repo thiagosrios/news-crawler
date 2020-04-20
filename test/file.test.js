@@ -25,7 +25,7 @@ describe('File Helper', () => {
 
     describe('readFile', () => {
         it('deve ler conteúdo do arquivo', () => {
-            fileHelper.createFile('tmp/logs', 'test.txt', 'Teste');
+            fileHelper.writeToFile('tmp/logs', 'test.txt', 'Teste');
             const files = fileHelper.readDirectory('tmp/logs');
             const file = `tmp/logs/${files[0]}`;
             const content = fileHelper.readFile(file);
@@ -38,7 +38,7 @@ describe('File Helper', () => {
     describe('getMoreRecentResult', () => {
         it('deve retornar o resultado mais recente dos arquivos', () => {
             const data = [{title:"title1"},{title:"title2"}];
-            fileHelper.createFile('tmp/results', 'test-results.json', JSON.stringify(data, null, 4));
+            fileHelper.writeToFile('tmp/results', 'test-results.json', JSON.stringify(data, null, 4));
             const last = fileHelper.getMoreRecentResult();
             fileHelper.deleteFile('tmp/results/test-results.json');
 
@@ -51,7 +51,7 @@ describe('File Helper', () => {
     describe('deleteFile', () => {
         it('deve apagar arquivo', () => {
             const filename = 'tmp/logs/delete.txt';
-            fileHelper.createFile('tmp/logs', 'delete.txt', 'Teste');
+            fileHelper.writeToFile('tmp/logs', 'delete.txt', 'Teste');
             fileHelper.deleteFile(filename);
             const content = fileHelper.readFile(filename);
 

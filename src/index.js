@@ -1,28 +1,29 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
 const file = require('./helpers/file');
-const page = require('./pages/correio');
+const page = require('./pages/G1');
 
 (async () => {
     const start = new Date();
-    const results = await extractPage();
+    const site = page.config.site;
+    const results = await extractPage(site);
     const duration = date.calculateElapsedTime(start);
-    log.logToFile(`Site: ${page.site} - Registros: ${results} - Duração: ${duration}`, 'info');
+    log.logToFile(`Site: ${site} - Registros: ${results} - Duração: ${duration}`, 'info');
 })();
 
-async function extractPage() {
-    const search = 'covid';
+async function extractPage(site) {
     let total = 0;
+    const search = 'covid';
     const last = file.getMoreRecentResult(); 
 
-    await page.initialize(search)
-        .catch(error => log.logError(error));
+    // await page.initialize(search)
+    //     .catch(error => log.logError(error));
 
-    await page.getResults(last)
+    await page.getResults(search, last)
         .then((results) => { 
             total = results.length;
             if(total) {
-                log.createReportFiles('result', results);
+                log.createReportFiles(site, results);
             }
         })
         .catch(error => log.logError(error));

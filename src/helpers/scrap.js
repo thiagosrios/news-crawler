@@ -130,6 +130,42 @@ const self = {
     },
 
     /**
+     * Extrai resultados das páginas que funcionam com infinite scroll, 
+     * returnando um array de resultados para processamento posterior
+     * 
+     * @param {object} config Objeto contendo a configuração para leitura da página
+     */
+    getResultsWithScroll: async (config) => {
+        let results = []; 
+        let existContent = true; 
+
+        try {
+            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
+            do {
+                let new_results = await self.parseResults(elements, extractFunction);  
+                new_results = self.filterLastResults(lastResult, new_results);
+                results = [ ...results, ...new_results ];
+                const nextButton = await self.page.$(button);
+
+                if(nextButton && new_results.length >= resultsPerPage) {
+                    await self.scrollPage();
+                } else {
+                    existContent = false;
+                    break; 
+                }
+
+            } while(existContent);              
+            
+            self.closeBrowser();
+            return results; 
+
+        } catch (error) {
+            self.closeBrowser();
+            throw error; 
+        }
+    },
+
+    /**
      * Método usado em conjunto getResults, realizando a extração dos elementos da página
      * através do seletor e do método informado como callback através do parâmetro extractFunction 
      */

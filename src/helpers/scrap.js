@@ -90,6 +90,69 @@ const self = {
         await self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
         await self.page.waitFor(DELAY_SCROLL); 
     },
+
+    /**
+     * Obtém resultados extraídos e identificados na página, retornando um array
+     * com os objetos estruturados com as informações
+     *  
+     */
+    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last = null) => {
+        let results = []; 
+        let existContent = true; 
+
+        try {
+            do {
+                let new_results = await self.parseResults(elementsSelector, extractFunction);  
+                new_results = self.filterLastResults(last, new_results);
+                results = [ ...results, ...new_results ];
+                
+                const nextButton = await self.page.$(buttonSelector);
+                if(nextButton && new_results.length > 0) {
+                    await nextButton.click();
+                    await self.waitPageRender();
+                } else {
+                    existContent = false;
+                    break; 
+                }
+
+            } while(existContent);             
+            
+            self.closeBrowser();
+            return results; 
+
+        } catch (error) {
+            self.closeBrowser();
+            throw error; 
+        }
+    },
+
+    /**
+     * Método usado em conjunto getResults, realizando a extração dos elementos da página
+     * através do seletor e do método informado como callback através do parâmetro extractFunction 
+     */
+    parseResults: async (selector, extractFunction) => {
+        let elements = await self.page.$$(selector); 
+        let results = extractFunction(elements);
+
+        return results;
+    },
+
+    /**
+     * Filtra array de resultados removendo resultados já processados
+     * 
+     * @param {object} last Objeto contendo o útltimo resultado processado pelo crawler
+     * @param {object} results Resultados lidos na página para processamento
+     * @returns {object} Array de registros filtrados
+     */
+    filterLastResults: (last, results) => {
+        let new_results = results;
+        if(last !== null) {
+            const existentKey = results.findIndex((result) => result.title === last.title); 
+            new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
+        }
+
+        return new_results;
+    }
 }
 
 module.exports = self;

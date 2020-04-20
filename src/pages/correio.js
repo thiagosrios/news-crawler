@@ -24,54 +24,32 @@ const self = {
     }, 
 
     /**
-     * Obtém resultados extraídos e identificados na página, 
-     * retornando um array com os objetos estruturados com as 
-     * informações 
+     * Obtém informações da página através dos seletores e do método de callback 
+     * para realizar a extração dos dados em cada página
+     * 
+     * @param {object} last Objeto com último registro extraído das páginas
      */
-    getResults: async (last = null) => {
-        let results = []; 
-        let existContent = true; 
+    getResults: (last = null) => {
+        const seletor = 'div.pagination-responsivo--next > a';
+        const elementsSelector = 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li';
 
-        try {
-            do {
-                let new_results = await self.parseResults();  
-                new_results = self.filterLastResults(last, new_results);
-                results = [ ...results, ...new_results ];
-                
-                const nextButton = await self.scrap.page.$('div.pagination-responsivo--next > a');
-                if(nextButton && new_results.length > 0) {
-                    await nextButton.click();
-                    await self.scrap.waitPageRender();
-                } else {
-                    existContent = false;
-                    break; 
-                }
-
-            } while(existContent);             
-            
-            self.scrap.closeBrowser();
-            return results; 
-
-        } catch (error) {
-            self.scrap.closeBrowser();
-            throw error; 
-        }
+        return scrap.getResultsWithPagination(seletor, elementsSelector, self.extractResults, last)
     },
 
     /**
-     * Método usado em conjunto getResults, onde a lista de elementos
-     * a serem capturados são identificados e o conteúdo é extraído  
+     * Método usado como callback para extração de resultados no método getResults
+     * 
+     * @param {object} elements Array de elementos para extração dos componentes da página
      */
-    parseResults: async () => {
+    extractResults: async (elements) => {
         const results = [];
-        let elements = await self.scrap.page.$$('ul[class="noticia-resultado-busca-responsivo__news__list"] > li'); 
-
+        
         if(elements.length) {
             for(let item of elements) {
                 const linkSelector = 'a.noticia-resultado-busca-responsivo__news__item__content';
-                let title = await item.$eval((linkSelector),(node => node.getAttribute('title')));
-                let url = await item.$eval((linkSelector),(node => node.getAttribute('href')));
-                let dataInfo = await item.$eval(('time.noticia-resultado-busca-responsivo__news__item__date'),(node => node.innerText.trim()));
+                let title = await item.$eval(linkSelector, node => node.getAttribute('title'));
+                let url = await item.$eval(linkSelector, node => node.getAttribute('href'));
+                let dataInfo = await item.$eval('time.noticia-resultado-busca-responsivo__news__item__date', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
                     const data = date.parseData(dataInfo);
@@ -81,23 +59,6 @@ const self = {
         }
         
         return results;
-    },
-
-    /**
-     * Filtra array de resultados removendo resultados já processados
-     * 
-     * @param {object} last Objeto contendo o útltimo resultado processado pelo crawler
-     * @param {object} results Resultados lidos na página para processamento
-     * @returns {object} Array de registros filtrados
-     */
-    filterLastResults: (last, results) => {
-        let new_results = results;
-        if(last !== null) {
-            const existentKey = results.findIndex((result) => result.title === last.title); 
-            new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
-        }
-
-        return new_results;
     }
 }
 

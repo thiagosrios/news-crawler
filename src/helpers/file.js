@@ -94,13 +94,25 @@ const self = {
         const files = self.readDirectory(folder);
 
         if (files.length) {
-            const file = `${folder}/${files[0]}`;
+            const key = files.length-1;
+            const file = `${folder}/${files[key]}`;
             const content = self.readFile(file);
             const json = JSON.parse(content); 
             last = json[0];
         }
 
         return last;
+    },
+
+    /**
+     * Remove o arquivo especificado no parâmetro fullpath
+     * 
+     * @param {string} fullpath Caminho do arquivo a ser excluído
+     */
+    deleteFile: (fullpath) => {
+        fs.unlinkSync(fullpath, err => {
+            if (err) throw err;
+        });
     }
 }
 

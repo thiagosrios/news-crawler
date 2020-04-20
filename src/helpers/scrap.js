@@ -96,7 +96,7 @@ const self = {
      * com os objetos estruturados com as informações
      *  
      */
-    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last = null) => {
+    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last) => {
         let results = []; 
         let existContent = true; 
 

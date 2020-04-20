@@ -96,7 +96,7 @@ const self = {
      * com os objetos estruturados com as informações
      *  
      */
-    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last) => {
+    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last, resultsPerPage = 15) => {
         let results = []; 
         let existContent = true; 
 
@@ -105,9 +105,9 @@ const self = {
                 let new_results = await self.parseResults(elementsSelector, extractFunction);  
                 new_results = self.filterLastResults(last, new_results);
                 results = [ ...results, ...new_results ];
-                
                 const nextButton = await self.page.$(buttonSelector);
-                if(nextButton && new_results.length > 0) {
+
+                if(nextButton && new_results.length >= resultsPerPage) {
                     await nextButton.click();
                     await self.waitPageRender();
                 } else {
@@ -148,7 +148,9 @@ const self = {
         let new_results = results;
         if(last !== null) {
             const existentKey = results.findIndex((result) => result.title === last.title); 
-            new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
+            if(existentKey !== -1) {
+                new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
+            }
         }
 
         return new_results;

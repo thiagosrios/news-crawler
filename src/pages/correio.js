@@ -33,7 +33,7 @@ const self = {
         const seletor = 'div.pagination-responsivo--next > a';
         const elementsSelector = 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li';
 
-        return scrap.getResultsWithPagination(seletor, elementsSelector, self.extractResults, last)
+        return scrap.getResultsWithPagination(seletor, elementsSelector, self.extractResults, last, 15);
     },
 
     /**

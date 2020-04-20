@@ -30,10 +30,15 @@ const self = {
      * @param {object} last Objeto com último registro extraído das páginas
      */
     getResults: (last = null) => {
-        const seletor = 'div.pagination-responsivo--next > a';
-        const elementsSelector = 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li';
+        const config = {
+            button: 'div.pagination-responsivo--next > a',
+            elements: 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li',
+            lastResult: last, 
+            extractFunction: self.extractResults,
+            resultsPerPage: 12
+        }
 
-        return scrap.getResultsWithPagination(seletor, elementsSelector, self.extractResults, last, 15);
+        return scrap.getResultsWithPagination(config);
     },
 
     /**

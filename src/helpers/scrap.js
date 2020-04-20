@@ -94,18 +94,21 @@ const self = {
     /**
      * Obtém resultados extraídos e identificados na página, retornando um array
      * com os objetos estruturados com as informações
-     *  
+     * 
+     * @param {object} config Objeto contendo a configuração para leitura da página
      */
-    getResultsWithPagination: async (buttonSelector, elementsSelector, extractFunction, last, resultsPerPage = 15) => {
+    getResultsWithPagination: async (config) => {
         let results = []; 
         let existContent = true; 
 
         try {
+            // Cria variáveis usadas no loop a partir do objeto config
+            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
             do {
-                let new_results = await self.parseResults(elementsSelector, extractFunction);  
-                new_results = self.filterLastResults(last, new_results);
+                let new_results = await self.parseResults(elements, extractFunction);  
+                new_results = self.filterLastResults(lastResult, new_results);
                 results = [ ...results, ...new_results ];
-                const nextButton = await self.page.$(buttonSelector);
+                const nextButton = await self.page.$(button);
 
                 if(nextButton && new_results.length >= resultsPerPage) {
                     await nextButton.click();

@@ -11,10 +11,13 @@ const self = {
         site: 'Metrópole',
         alias: 'metro1',
         url: 'https://www.metro1.com.br/',
-        typeSelector: 'div.busca > form > input[name=busca]',
-        button: 'div#infinitScrollData > p[class="alert alert-warning"]',
-        elements: 'div#infinitScrollData > article[class="noticia"]',
-        resultsPerPage: 20
+        selectors: {
+            searchInput: 'div.busca > form > input[name=busca]',
+            button: 'div#infinitScrollData > p[class="alert alert-warning"]',
+            list: 'div#infinitScrollData > article[class="noticia"]'
+        },
+        resultsPerPage: 20,
+        type: 'scroll'
     },
     
     /**
@@ -29,9 +32,8 @@ const self = {
      * @param {object} last Objeto com último registro extraído das páginas
      */
     getResults: async (search, last = null) => {
-        const { url, typeSelector } = self.config;
-        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true });
-        await self.scrap.typeSearch(search, typeSelector);
+        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
+        await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.lastResult = last; 
         self.config.extractFunction = self.extractResults; 
 

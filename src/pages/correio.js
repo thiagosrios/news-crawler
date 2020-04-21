@@ -11,10 +11,13 @@ const self = {
         site: 'Correio24Horas',
         alias: 'correio',
         url: 'https://www.correio24horas.com.br/',
-        typeSelector: 'input[class="topo-correio__search__form__input"]',
-        button: 'div.pagination-responsivo--next > a',
-        elements: 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li',
-        resultsPerPage: 10
+        selectors: {
+            searchInput: 'input[class="topo-correio__search__form__input"]',
+            button: 'div.pagination-responsivo--next > a',
+            list: 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li'
+        },
+        resultsPerPage: 10,
+        type: 'pagination'
     },
 
     /**
@@ -29,13 +32,12 @@ const self = {
      * @param {object} last Objeto com último registro extraído das páginas
      */
     getResults: async (search, last = null) => {
-        const { url, typeSelector } = self.config;
-        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true });
-        await self.scrap.typeSearch(search, typeSelector);
+        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
+        await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.lastResult = last; 
-        self.config.extractFunction = self.extractResults; 
-
-        return scrap.getResultsWithPagination(self.config);
+        self.config.extractFunction = self.extractResults;
+        
+        return scrap.getResults(self.config);
     },
 
     /**

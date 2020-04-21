@@ -1,4 +1,5 @@
 const puppeteer = require('puppeteer');
+const logHelper = require('./log');
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const DELAY_SCROLL = 300;
@@ -98,65 +99,34 @@ const self = {
      * @param {object} config Objeto contendo a configuração para leitura da página
      * @returns {Array} Lista de resultados obtidos do site
      */
-    getResultsWithPagination: async (config) => {
+    getResults: async (config) => {
         let results = []; 
         let existContent = true; 
 
         try {
             // Cria variáveis usadas no loop a partir do objeto config
-            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
+            const { button, list } = config.selectors;
+            const { alias, type, extractFunction, lastResult, resultsPerPage } = config;
             do {
-                let new_results = await self.parseResults(elements, extractFunction);  
+                let new_results = await self.parseResults(list, extractFunction);  
                 new_results = self.filterLastResults(lastResult, new_results);
                 results = [ ...results, ...new_results ];
+                logHelper.createReportFiles(alias, new_results);
+                
                 const nextButton = await self.page.$(button);
-
                 if(nextButton && new_results.length >= resultsPerPage) {
-                    await nextButton.click();
-                    await self.waitPageRender();
+                    if(type === 'pagination') {
+                        await nextButton.click();
+                        await self.waitPageRender();
+                    } else {
+                        await self.scrollPage();
+                    }
                 } else {
                     existContent = false;
                     break; 
                 }
 
             } while(existContent);             
-            
-            self.closeBrowser();
-            return results; 
-
-        } catch (error) {
-            self.closeBrowser();
-            throw error; 
-        }
-    },
-
-    /**
-     * Extrai resultados das páginas que funcionam com infinite scroll, 
-     * returnando um array de resultados para processamento posterior
-     * 
-     * @param {object} config Objeto contendo a configuração para leitura da página
-     * @returns {Array} Lista de resultados obtidos do site
-     */
-    getResultsWithScroll: async (config) => {
-        let results = []; 
-        let existContent = true; 
-
-        try {
-            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
-            do {
-                let new_results = await self.parseResults(elements, extractFunction);  
-                new_results = self.filterLastResults(lastResult, new_results);
-                results = [ ...results, ...new_results ];
-                const nextButton = await self.page.$(button);
-
-                if(nextButton && new_results.length >= resultsPerPage) {
-                    await self.scrollPage();
-                } else {
-                    existContent = false;
-                    break; 
-                }
-
-            } while(existContent);              
             
             self.closeBrowser();
             return results; 
@@ -179,12 +149,14 @@ const self = {
         let existContent = false; 
         
         try {
-            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
+            const { button, list } = config.selectors;
+            const { alias, extractFunction, lastResult, resultsPerPage } = config;
             do {
-                let new_results = await self.parseResults(elements, extractFunction);
+                let new_results = await self.parseResults(list, extractFunction);
                 new_results = self.filterLastResults(lastResult, new_results);
                 results = [ ...results, ...new_results ];
                 existContent = await self.hasFinishResults(button);
+                logHelper.createReportFiles(alias, new_results);
 
                 if(existContent && results.length >= resultsPerPage) {
                     await self.scrollPage();

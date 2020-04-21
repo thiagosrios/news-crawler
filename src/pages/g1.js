@@ -11,10 +11,13 @@ const self = {
         site: 'G1',
         alias: 'g1',
         url: 'https://g1.globo.com',
-        typeSelector: '#busca-campo',
-        button: 'div.pagination.widget > a',
-        elements: 'ul.results__list > li.widget.widget--card.widget--info',
-        resultsPerPage: 12
+        selectors: {
+            searchInput: '#busca-campo',
+            button: 'div.pagination.widget > a',
+            list: 'ul.results__list > li.widget.widget--card.widget--info'
+        },
+        resultsPerPage: 12,
+        type: 'scroll'
     },
 
     /**
@@ -29,13 +32,12 @@ const self = {
      * @param {object} last Objeto com último registro extraído das páginas
      */
     getResults: async (search, last = null) => {
-        const { url, typeSelector } = self.config;
-        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: false });
-        await self.scrap.typeSearch(search, typeSelector);
+        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
+        await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.lastResult = last; 
         self.config.extractFunction = self.extractResults; 
 
-        return scrap.getResultsWithScroll(self.config);
+        return scrap.getResults(self.config);
     },
 
     /**

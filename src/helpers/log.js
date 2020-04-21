@@ -14,7 +14,7 @@ const self = {
      * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
-        const fullpath = `${filename}-${date.getTimestamp()}.json`; 
+        const fullpath = `${filename.toLowerCase()}-${date.getTimestamp()}.json`; 
         const data = JSON.stringify(content, null, 4); 
         file.writeToFile(self.RESULT_DIR, fullpath, data);
     },

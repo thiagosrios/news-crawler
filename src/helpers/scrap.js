@@ -96,6 +96,7 @@ const self = {
      * com os objetos estruturados com as informações
      * 
      * @param {object} config Objeto contendo a configuração para leitura da página
+     * @returns {Array} Lista de resultados obtidos do site
      */
     getResultsWithPagination: async (config) => {
         let results = []; 
@@ -134,6 +135,7 @@ const self = {
      * returnando um array de resultados para processamento posterior
      * 
      * @param {object} config Objeto contendo a configuração para leitura da página
+     * @returns {Array} Lista de resultados obtidos do site
      */
     getResultsWithScroll: async (config) => {
         let results = []; 
@@ -166,12 +168,54 @@ const self = {
     },
 
     /**
+     * Obtém resultados extraídos e identificados na página, retornando 
+     * um array com os objetos estruturados com as informações 
+     * 
+     * @param {object} config Objeto contendo a configuração para leitura da página
+     * @returns {Array} Lista de resultados obtidos do site
+     */
+    getResultsWithInfiniteScroll: async (config) => {
+        let results = []; 
+        let existContent = false; 
+        
+        try {
+            const { button, elements, extractFunction, lastResult } = config;
+            do {
+                let new_results = await self.parseResults(elements, extractFunction);
+                new_results = self.filterLastResults(lastResult, new_results);
+                results = [ ...results, ...new_results ];
+                existContent = await self.hasFinishResults(button);
+
+                if(existContent) {
+                    await self.scrollPage();
+                } else {
+                    // results = await self.parseResults(elements, extractFunction);
+                    existContent = false;
+                    break;
+                }
+
+            } while(existContent);             
+            
+            self.closeBrowser();
+            return results; 
+
+        } catch (error) {
+            self.closeBrowser();
+            throw error; 
+        }
+    },
+
+    /**
      * Método usado em conjunto getResults, realizando a extração dos elementos da página
      * através do seletor e do método informado como callback através do parâmetro extractFunction 
+     * 
+     * @param {string} selector Nome do seletor para listagem dos elementos
+     * @param {object} extractFunction Callback usado para fazer a extração dos elementos
+     * @returns {Array} Lista de registros extraídos
      */
     parseResults: async (selector, extractFunction) => {
         let elements = await self.page.$$(selector); 
-        let results = extractFunction(elements);
+        let results = await extractFunction(elements);
 
         return results;
     },
@@ -193,6 +237,22 @@ const self = {
         }
 
         return new_results;
+    },
+
+    /**
+     * Verifica elemento indicativo de encerramento de registros para 
+     * uma página, para determinar a execução da rolagem por mais conteúdo
+     * 
+     * @param {string} selector Nome do seletor para identificar se há indícios de resultados
+     * @returns {boolean} Indicação de existência de elementos
+     */
+    hasFinishResults: async (selector) => {
+        let hasNoContent = await self.page.$$(selector);
+        if(hasNoContent.length === 0) {
+            return true;
+        }
+
+        return false;
     }
 }
 

@@ -1,66 +1,50 @@
 const date = require('../helpers/date');
-const scrap = require('../helpers/scrap');
-const URL = 'https://www.metro1.com.br/';
-const INPUT_TYPE_SELECTOR = 'div.busca > form > input[name=busca]';
-// const TOTAL_RESULT_SELECTOR = 'div[class="title-section"] > h2 > b'; 
+const scrap = require('../helpers/scrap'); 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
  * página através do uso da biblioteca puppeter
  */
 const self = {
-    site: 'Metrópole',
     scrap: null,
-
+    config: {
+        site: 'Metrópole',
+        url: 'https://www.metro1.com.br/',
+        typeSelector: 'div.busca > form > input[name=busca]',
+        button: 'div#infinitScrollData > p[class="alert alert-warning"]',
+        elements: 'div#infinitScrollData > article[class="noticia"]',
+        resultsPerPage: 20
+    },
+    
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
      * direcionando para acesso à URL espeficada. Após o carregamento 
      * página, o termo a ser pesquisado é digitado no input e o evento 
-     * de enter é executado. 
+     * de enter é executado. Em seguida, obtém informações da página 
+     * através dos seletores e do método de callback para realizar a
+     * extração dos dados em cada página
+     * 
+     * @param {string} search Termo a ser buscado no site
+     * @param {object} last Objeto com último registro extraído das páginas
      */
-    initialize: async (search) => {
-        self.scrap = await scrap.createBrowserAndSetPage(URL);
-        await self.scrap.typeSearch(search, INPUT_TYPE_SELECTOR);
-    }, 
+    getResults: async (search, last = null) => {
+        const { url, typeSelector } = self.config;
+        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true });
+        await self.scrap.typeSearch(search, typeSelector);
+        self.config.lastResult = last; 
+        self.config.extractFunction = self.extractResults; 
 
-    /**
-     * Obtém resultados extraídos e identificados na página, 
-     * retornando um array com os objetos estruturados com as 
-     * informações 
-     */
-    getResults: async () => {
-        let results = []; 
-        let existContent = false; 
-        
-        try {
-            do {
-                existContent = await self.hasFinishResults();
-                
-                if(existContent) {
-                    await self.scrap.scrollPage();
-                } else {
-                    results = await self.parseResults();
-                    break;
-                }
-
-            } while(existContent);             
-            
-            self.scrap.closeBrowser();
-            return results; 
-
-        } catch (error) {
-            self.scrap.closeBrowser();
-            throw error; 
-        }
+        return scrap.getResultsWithInfiniteScroll(self.config);
     },
 
     /**
-     * Método usado em conjunto getResults, onde a lista de elementos
-     * a serem capturados são identificados e o conteúdo é extraído  
+     * Método usado como callback para extração de resultados no método getResults
+     * 
+     * @param {object} elements Array de elementos para extração dos componentes da página
+     * @returns {Array} Retorna array de elementos extraídos da páginas
      */
-    parseResults: async () => {
+    extractResults: async (elements) => {
         const results = [];
-        let elements = await self.scrap.page.$$('div#infinitScrollData > article[class="noticia"]'); 
 
         if(elements.length) {
             for(let item of elements) {
@@ -71,25 +55,12 @@ const self = {
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
                     const data = date.parseData(dataInfo);
-                    results.push({ site: self.site, title, url, date: data.timestamp });            
+                    results.push({ site: self.config.site, title, url, date: data.timestamp });            
                 }
             }
         }
         
         return results;
-    }, 
-
-    /**
-     * Verifica elemento indicativo de encerramento de notícias para a página,
-     * para determinar a execução da rolagem por mais conteúdo
-     */
-    hasFinishResults: async () => {
-        let hasNoContent = await self.scrap.page.$$('div#infinitScrollData > p[class="alert alert-warning"]');
-        if(hasNoContent.length === 0) {
-            return true;
-        }
-
-        return false;
     }
 }
 

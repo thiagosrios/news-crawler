@@ -1,7 +1,7 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
 const file = require('./helpers/file');
-const page = require('./pages/metropole');
+const page = require('./pages/correio');
 
 (async () => {
     const start = new Date();
@@ -18,12 +18,8 @@ async function extractPage(config) {
     console.log(config); 
     
     await page.getResults(search, last)
-        // .then((results) => { 
-        //     total = results.length;
-        //     if(total) {
-        //         log.createReportFiles(config.alias, results);
-        //     }
-        // })
+        // eslint-disable-next-line no-return-assign
+        .then(result => total = result)
         .catch(error => log.logError(error));
     
     return total;

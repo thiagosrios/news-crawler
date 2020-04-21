@@ -17,7 +17,7 @@ const self = {
             list: 'ul.results__list > li.widget.widget--card.widget--info'
         },
         resultsPerPage: 12,
-        type: 'scroll'
+        type: 'pagination'
     },
 
     /**

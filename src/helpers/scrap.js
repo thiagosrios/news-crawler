@@ -3,6 +3,7 @@ const logHelper = require('./log');
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const DELAY_SCROLL = 300;
+const TIME_TO_WAIT = 2000;
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -97,27 +98,26 @@ const self = {
      * com os objetos estruturados com as informações
      * 
      * @param {object} config Objeto contendo a configuração para leitura da página
-     * @returns {Array} Lista de resultados obtidos do site
+     * @returns {number} Quantidade de resultados capturados
      */
     getResults: async (config) => {
-        let results = []; 
-        let existContent = true; 
-
+        let results = 0; 
+        
         try {
+            let existContent = true; 
             // Cria variáveis usadas no loop a partir do objeto config
             const { button, list } = config.selectors;
             const { alias, type, extractFunction, lastResult, resultsPerPage } = config;
             do {
-                let new_results = await self.parseResults(list, extractFunction);  
-                new_results = self.filterLastResults(lastResult, new_results);
-                results = [ ...results, ...new_results ];
+                let new_results = await self.parseResults(list, lastResult, extractFunction); 
+                results += new_results.length; 
                 logHelper.createReportFiles(alias, new_results);
                 
                 const nextButton = await self.page.$(button);
                 if(nextButton && new_results.length >= resultsPerPage) {
                     if(type === 'pagination') {
                         await nextButton.click();
-                        await self.waitPageRender();
+                        await self.page.waitFor(TIME_TO_WAIT);
                     } else {
                         await self.scrollPage();
                     }
@@ -145,19 +145,18 @@ const self = {
      * @returns {Array} Lista de resultados obtidos do site
      */
     getResultsWithInfiniteScroll: async (config) => {
-        let results = []; 
+        let results = 0; 
         let existContent = false; 
         
         try {
             const { button, list } = config.selectors;
             const { alias, extractFunction, lastResult, resultsPerPage } = config;
             do {
-                let new_results = await self.parseResults(list, extractFunction);
-                new_results = self.filterLastResults(lastResult, new_results);
-                results = [ ...results, ...new_results ];
-                existContent = await self.hasFinishResults(button);
+                let new_results = await self.parseResults(list, lastResult, extractFunction);
+                results += new_results.length;
                 logHelper.createReportFiles(alias, new_results);
-
+                
+                existContent = await self.hasFinishResults(button);
                 if(existContent && results.length >= resultsPerPage) {
                     await self.scrollPage();
                 } else {
@@ -184,9 +183,10 @@ const self = {
      * @param {object} extractFunction Callback usado para fazer a extração dos elementos
      * @returns {Array} Lista de registros extraídos
      */
-    parseResults: async (selector, extractFunction) => {
+    parseResults: async (selector, lastResults, extractFunction) => {
         let elements = await self.page.$$(selector); 
         let results = await extractFunction(elements);
+        results = self.filterLastResults(lastResults, results); 
 
         return results;
     },

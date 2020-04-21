@@ -9,6 +9,7 @@ const self = {
     scrap: null,
     config: {
         site: 'Metrópole',
+        alias: 'metro1',
         url: 'https://www.metro1.com.br/',
         typeSelector: 'div.busca > form > input[name=busca]',
         button: 'div#infinitScrollData > p[class="alert alert-warning"]',

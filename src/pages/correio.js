@@ -9,6 +9,7 @@ const self = {
     scrap: null,
     config: {
         site: 'Correio24Horas',
+        alias: 'correio',
         url: 'https://www.correio24horas.com.br/',
         typeSelector: 'input[class="topo-correio__search__form__input"]',
         button: 'div.pagination-responsivo--next > a',

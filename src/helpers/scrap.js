@@ -189,7 +189,6 @@ const self = {
                 if(existContent && results.length >= resultsPerPage) {
                     await self.scrollPage();
                 } else {
-                    // results = await self.parseResults(elements, extractFunction);
                     existContent = false;
                     break;
                 }

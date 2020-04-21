@@ -9,6 +9,7 @@ const self = {
     scrap: null,
     config: {
         site: 'G1',
+        alias: 'g1',
         url: 'https://g1.globo.com',
         typeSelector: '#busca-campo',
         button: 'div.pagination.widget > a',

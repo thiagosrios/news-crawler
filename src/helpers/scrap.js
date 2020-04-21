@@ -179,14 +179,14 @@ const self = {
         let existContent = false; 
         
         try {
-            const { button, elements, extractFunction, lastResult } = config;
+            const { button, elements, extractFunction, lastResult, resultsPerPage } = config;
             do {
                 let new_results = await self.parseResults(elements, extractFunction);
                 new_results = self.filterLastResults(lastResult, new_results);
                 results = [ ...results, ...new_results ];
                 existContent = await self.hasFinishResults(button);
 
-                if(existContent) {
+                if(existContent && results.length >= resultsPerPage) {
                     await self.scrollPage();
                 } else {
                     // results = await self.parseResults(elements, extractFunction);

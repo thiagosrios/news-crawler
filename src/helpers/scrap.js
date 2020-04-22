@@ -101,20 +101,26 @@ const self = {
      * @returns {number} Quantidade de resultados capturados
      */
     getResults: async (config) => {
-        let results = 0; 
         
         try {
+            let count = 0; 
             let existContent = true; 
+            // Referência do último resultado para eliminar duplicata no filtro
+            let lastResult = config.lastResult; 
+            
             // Cria variáveis usadas no loop a partir do objeto config
             const { button, list } = config.selectors;
-            const { alias, type, extractFunction, lastResult, resultsPerPage } = config;
+            const { alias, type, extractFunction, resultsPerPage } = config;
+
             do {
-                let new_results = await self.parseResults(list, lastResult, extractFunction); 
-                results += new_results.length; 
-                logHelper.createReportFiles(alias, new_results);
+                let results = await self.parseResults(list, extractFunction); 
+                results = self.filterLastResults(lastResult, results); 
+                lastResult = results.length === 0 ? null : results[results.length-1];
+                logHelper.createReportFiles(alias, results);
+                count += results.length; 
                 
                 const nextButton = await self.page.$(button);
-                if(nextButton && new_results.length >= resultsPerPage) {
+                if(nextButton && results.length >= resultsPerPage) {
                     if(type === 'pagination') {
                         await nextButton.click();
                         await self.page.waitFor(TIME_TO_WAIT);
@@ -129,7 +135,7 @@ const self = {
             } while(existContent);             
             
             self.closeBrowser();
-            return results; 
+            return count; 
 
         } catch (error) {
             self.closeBrowser();
@@ -183,10 +189,9 @@ const self = {
      * @param {object} extractFunction Callback usado para fazer a extração dos elementos
      * @returns {Array} Lista de registros extraídos
      */
-    parseResults: async (selector, lastResults, extractFunction) => {
+    parseResults: async (selector, extractFunction) => {
         let elements = await self.page.$$(selector); 
         let results = await extractFunction(elements);
-        results = self.filterLastResults(lastResults, results); 
 
         return results;
     },
@@ -203,7 +208,7 @@ const self = {
         if(last !== null) {
             const existentKey = results.findIndex((result) => result.title === last.title); 
             if(existentKey !== -1) {
-                new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
+                new_results = (existentKey === 0) ? [] : results.slice(existentKey+1, new_results.length);
             }
         }
 

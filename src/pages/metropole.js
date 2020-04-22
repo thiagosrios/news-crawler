@@ -51,14 +51,14 @@ const self = {
 
         if(elements.length) {
             for(let item of elements) {
-                let title = await item.$eval(('figure > figcaption > h2'),(node => node.innerText.trim()));
-                let type = await item.$eval(('figure > figcaption > span > b'),(node => node.innerText.trim()));
-                let url = await item.$eval(('figure > figcaption > h2 > a'),(node => node.getAttribute('href')));
-                let dataInfo = await item.$eval(('figure > figcaption > span'),(node => node.innerText.trim()));
+                let title = await item.$eval('figure > figcaption > h2', node => node.innerText.trim());
+                let type = await item.$eval('figure > figcaption > span > b', node => node.innerText.trim());
+                let url = await item.$eval('figure > figcaption > h2 > a', node => node.getAttribute('href'));
+                let dataInfo = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
                     const data = date.parseData(dataInfo);
-                    results.push({ site: self.config.site, title, url, date: data.timestamp });            
+                    results.push({ title, url, site: self.config.site, date: data.timestamp });            
                 }
             }
         }

@@ -57,7 +57,7 @@ const self = {
                 
                 if(title !== null && dataInfo !== null) {
                     const data = date.parseData(dataInfo);
-                    results.push({ site: self.config.site, title, url, date: data.timestamp });            
+                    results.push({ title, url, site: self.config.site, date: data.timestamp });            
                 }
             }
         }

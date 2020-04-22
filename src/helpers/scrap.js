@@ -2,7 +2,6 @@ const puppeteer = require('puppeteer');
 const logHelper = require('./log');
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
-const DELAY_SCROLL = 300;
 const TIME_TO_WAIT = 3000;
 
 /**
@@ -90,7 +89,7 @@ const self = {
         let previousHeight = await self.page.evaluate('document.body.scrollHeight');
         await self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');
         await self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
-        await self.page.waitFor(DELAY_SCROLL); 
+        await self.page.waitFor(TIME_TO_WAIT); 
     },
 
     /**

@@ -159,14 +159,14 @@ const self = {
             
             do {
                 let newResults = await self.parseResults(list, extractFunction); 
-                newResults = self.removeDuplicates(newResults, results); 
                 results = [ ...results, ...newResults ];
-                logHelper.createReportFiles(alias, newResults);
                 
                 existContent = await self.hasFinishResults(button);
                 if(existContent && newResults.length > 0) {
                     await self.scrollPage();
+                    await self.page.waitFor(list);
                 } else {
+                    logHelper.createReportFiles(alias, results);
                     existContent = false;
                     break;
                 }
@@ -174,7 +174,7 @@ const self = {
             } while(existContent);             
             
             self.closeBrowser();
-            return results; 
+            return results.length; 
 
         } catch (error) {
             self.closeBrowser();

@@ -103,25 +103,22 @@ const self = {
     getResults: async (config) => {
         
         try {
-            let count = 0; 
+            // Variáveis de controle para comparação de resultados
+            let results = []; 
             let existContent = true; 
-            
+
             // Cria variáveis usadas no loop a partir do objeto config
             const { button, list } = config.selectors;
-            const { alias, type, extractFunction, resultsPerPage, lastResult } = config;
-
-            // Variável para controle do último registro da lista
-            let lastOnTheList = null; 
+            const { alias, type, extractFunction } = config;
 
             do {
-                let results = await self.parseResults(list, extractFunction); 
-                results = self.filterResults(lastResult, lastOnTheList, results); 
-                lastOnTheList = results.length === 0 ? null : results[results.length-1];
-                logHelper.createReportFiles(alias, results);
-                count += results.length; 
+                let newResults = await self.parseResults(list, extractFunction); 
+                newResults = self.removeDuplicates(newResults, results); 
+                results = [ ...results, ...newResults ];
+                logHelper.createReportFiles(alias, newResults);
                 
                 const nextButton = await self.page.$(button);
-                if(nextButton && results.length >= resultsPerPage) {
+                if(nextButton && newResults.length > 0) {
                     if(type === 'pagination') {
                         await nextButton.click();
                         await self.page.waitFor(TIME_TO_WAIT);
@@ -136,7 +133,7 @@ const self = {
             } while(existContent);             
             
             self.closeBrowser();
-            return count; 
+            return results.length; 
 
         } catch (error) {
             self.closeBrowser();
@@ -152,19 +149,22 @@ const self = {
      * @returns {Array} Lista de resultados obtidos do site
      */
     getResultsWithInfiniteScroll: async (config) => {
-        let results = 0; 
-        let existContent = false; 
         
         try {
+            let results = []; 
+            let existContent = true; 
+
             const { button, list } = config.selectors;
-            const { alias, extractFunction, lastResult, resultsPerPage } = config;
+            const { alias, extractFunction } = config;
+            
             do {
-                let new_results = await self.parseResults(list, lastResult, extractFunction);
-                results += new_results.length;
-                logHelper.createReportFiles(alias, new_results);
+                let newResults = await self.parseResults(list, extractFunction); 
+                newResults = self.removeDuplicates(newResults, results); 
+                results = [ ...results, ...newResults ];
+                logHelper.createReportFiles(alias, newResults);
                 
                 existContent = await self.hasFinishResults(button);
-                if(existContent && results.length >= resultsPerPage) {
+                if(existContent && newResults.length > 0) {
                     await self.scrollPage();
                 } else {
                     existContent = false;
@@ -198,28 +198,22 @@ const self = {
     },
 
     /**
-     * Filtra array de resultados removendo resultados já processados
+     * Remove duplicatas do array de registros a partir da comparação de listas
      * 
-     * @param {object} lastResult Objeto contendo o útltimo resultado processado pelo crawler
-     * @param {object} lastOnTheList Objeto contendo o útltimo resultado processado pelo crawler
-     * @param {object} results Resultados lidos na página para processamento
+     * @param {object} newResults  Array de resultados recentes para tratamento 
+     * @param {object} lastResults Array com últimos registrados processados
      * @returns {object} Array de registros filtrados
      */
-    filterResults: (lastResult, lastOnTheList, results) => {
-        let new_results = results;
-        if(lastResult === null) {
-            const existentKey = results.findIndex((result) => result.title === lastOnTheList.title); 
-            if(existentKey !== -1) {
-                new_results = (existentKey === 0) ? [] : results.slice(existentKey+1, new_results.length);
-            }
+    removeDuplicates: (newResults, lastResults) => {
+        let results = []; 
+        
+        if(newResults !== null && lastResults !== null) {
+            results = newResults.filter(item => !lastResults.some(other => item.title === other.title));
         } else {
-            const existentKey = results.findIndex((result) => result.title === lastResult.title); 
-            if(existentKey !== -1) {
-                new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
-            }
+            results = newResults;
         }
 
-        return new_results;
+        return results; 
     },
 
     /**

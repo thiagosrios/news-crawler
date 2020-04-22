@@ -16,7 +16,7 @@ const self = {
             button: 'div.pagination.widget > a',
             list: 'ul.results__list > li.widget.widget--card.widget--info'
         },
-        resultsPerPage: 12,
+        resultsPerPage: 8,
         type: 'pagination'
     },
 

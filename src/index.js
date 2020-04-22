@@ -14,8 +14,7 @@ const page = require('./pages/correio');
 async function extractPage(config) {
     let total = 0;
     const search = 'covid';
-    const last = file.getMoreRecentResult(); 
-    console.log(config); 
+    const last = file.getMoreRecentResult(config.alias); 
     
     await page.getResults(search, last)
         // eslint-disable-next-line no-return-assign

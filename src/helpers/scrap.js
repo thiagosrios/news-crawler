@@ -105,17 +105,18 @@ const self = {
         try {
             let count = 0; 
             let existContent = true; 
-            // Referência do último resultado para eliminar duplicata no filtro
-            let lastResult = config.lastResult; 
             
             // Cria variáveis usadas no loop a partir do objeto config
             const { button, list } = config.selectors;
-            const { alias, type, extractFunction, resultsPerPage } = config;
+            const { alias, type, extractFunction, resultsPerPage, lastResult } = config;
+
+            // Variável para controle do último registro da lista
+            let lastOnTheList = null; 
 
             do {
                 let results = await self.parseResults(list, extractFunction); 
-                results = self.filterLastResults(lastResult, results); 
-                lastResult = results.length === 0 ? null : results[results.length-1];
+                results = self.filterResults(lastResult, lastOnTheList, results); 
+                lastOnTheList = results.length === 0 ? null : results[results.length-1];
                 logHelper.createReportFiles(alias, results);
                 count += results.length; 
                 
@@ -199,16 +200,22 @@ const self = {
     /**
      * Filtra array de resultados removendo resultados já processados
      * 
-     * @param {object} last Objeto contendo o útltimo resultado processado pelo crawler
+     * @param {object} lastResult Objeto contendo o útltimo resultado processado pelo crawler
+     * @param {object} lastOnTheList Objeto contendo o útltimo resultado processado pelo crawler
      * @param {object} results Resultados lidos na página para processamento
      * @returns {object} Array de registros filtrados
      */
-    filterLastResults: (last, results) => {
+    filterResults: (lastResult, lastOnTheList, results) => {
         let new_results = results;
-        if(last !== null) {
-            const existentKey = results.findIndex((result) => result.title === last.title); 
+        if(lastResult === null) {
+            const existentKey = results.findIndex((result) => result.title === lastOnTheList.title); 
             if(existentKey !== -1) {
                 new_results = (existentKey === 0) ? [] : results.slice(existentKey+1, new_results.length);
+            }
+        } else {
+            const existentKey = results.findIndex((result) => result.title === lastResult.title); 
+            if(existentKey !== -1) {
+                new_results = (existentKey === 0) ? [] : results.slice(0, existentKey);
             }
         }
 

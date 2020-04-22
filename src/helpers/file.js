@@ -70,22 +70,23 @@ const self = {
     },
 
     /**
-     * Retorna primeiro registro dos arquivos de report, 
-     * geralmente o registro mais atual das páginas 
+     * Retorna registro mais recente da lista, primeiro índice do 
+     * primeiro arquivo criado (resultado mais recente no processamento)  
      * 
+     * @param {string} filter Termo a ser filtrado para busca de arquivos 
      * @returns {object} Objeto com primeiro resultado do arquivo
      */
-    getMoreRecentResult: () => {
+    getMoreRecentResult: (filter) => {
         let last = null; 
         const folder = 'tmp/results';
         const files = self.readDirectory(folder);
+        const filteredFiles = files.filter(file => file.includes(filter)); 
 
-        if (files.length) {
-            const key = files.length-1;
-            const file = `${folder}/${files[key]}`;
+        if (filteredFiles.length) {
+            const file = `${folder}/${filteredFiles[0]}`;
             const content = self.readFile(file);
             const json = JSON.parse(content); 
-            last = json[0];
+            last = json.length ? json[0] : null;
         }
 
         return last;

@@ -39,7 +39,7 @@ describe('File Helper', () => {
         it('deve retornar o resultado mais recente dos arquivos', () => {
             const data = [{title:"title1"},{title:"title2"}];
             fileHelper.writeToFile('tmp/results', 'test-results.json', JSON.stringify(data, null, 4));
-            const last = fileHelper.getMoreRecentResult();
+            const last = fileHelper.getMoreRecentResult('test');
             fileHelper.deleteFile('tmp/results/test-results.json');
 
             assert.notEqual(last, "");
@@ -47,7 +47,7 @@ describe('File Helper', () => {
             assert.notEqual(last.title, null);
         });
     });
-
+    
     describe('deleteFile', () => {
         it('deve apagar arquivo', () => {
             const filename = 'tmp/logs/delete.txt';

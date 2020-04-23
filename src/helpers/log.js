@@ -32,6 +32,20 @@ const self = {
     }, 
 
     /**
+     * Cria entrada de log no arquivo info para tempo de duração de carga da processamento
+     * 
+     * @param {Date} start Objeto date com o início da operação
+     * @param {object} results Array de resultados
+     * @param {name} name Nome do site em que os resultados foram processados
+     */
+    logElapsedTime(start, results, name) {
+        const duration = date.calculateElapsedTime(start);
+        const qtdResults = results ? results.length : 0;
+        const startString = start.toISOString();
+        self.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
+    },
+
+    /**
      * Escreve arquivo de log de erro obtendo tipo de erro, 
      * nome do arquivo e número da linha onde o erro foi disparado
      * 

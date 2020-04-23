@@ -1,5 +1,4 @@
 const logHelper = require('./helpers/log'); 
-const dateHelper = require('./helpers/date');
 const ResultsEvents = require('./events/results-events');
 
 (() => {
@@ -17,12 +16,7 @@ const ResultsEvents = require('./events/results-events');
     for (const page of pages) {
         let script = require(`./pages/${page}`);
         script.getResults(search, event)
-            .then(results => logElapsedTime(script.config, start, results))
+            .then(results => logHelper.logElapsedTime(start, script.config.site, results))
             .catch(error => logHelper.logError(error));
     }
 })();
-
-function logElapsedTime(config, start, results) {
-    const duration = dateHelper.calculateElapsedTime(start);
-    logHelper.logToFile(`Site: ${config.site} - Registros: ${results.length} - Início: ${start.toISOString()} - Duração: ${duration}`, 'info');
-}

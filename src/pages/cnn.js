@@ -1,5 +1,6 @@
 const dateHelper = require('../helpers/date');
 const scrap = require('../helpers/scrap');
+const logHelper = require('../helpers/log'); 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -10,7 +11,7 @@ const self = {
     config: {
         site: 'Cnn Brasil',
         alias: 'cnn',
-        url: 'https://www.cnnbrasil.com.br/search?q=covid',
+        url: 'https://www.cnnbrasil.com.br/search?q=',
         selectors: {
             searchInput: '',
             button: 'li.pagination__next',
@@ -26,11 +27,13 @@ const self = {
      * informações da página através dos seletores e do método de
      * callback para realizar a extração dos dados em cada página
      */
-    getResults: async () => {
-        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true }); 
+    getResults: async (search, event) => {
+        const url = `${self.config.url}${search}`;
+        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true }); 
         self.config.extractFunction = self.extractResults;
 
-        return scrap.getResults(self.config);
+        return scrap.getResults(self.config, event)
+            .catch(err => logHelper.logError(err));
     },
 
     /**

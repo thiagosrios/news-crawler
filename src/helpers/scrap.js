@@ -1,5 +1,4 @@
 const puppeteer = require('puppeteer');
-const logHelper = require('./log');
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
@@ -22,11 +21,13 @@ const self = {
      */
     createBrowserAndSetPage: async (url, config) => {
         // Cria objetos browser e page
+        console.log("Criando browser");
         const configuration = config ? config : { headless: true }; 
         self.browser = await puppeteer.launch(configuration);
         self.page = await self.browser.newPage(); 
         self.page.setDefaultNavigationTimeout(0);
-
+        
+        console.log("Configurando page e indo para endereço"); 
         await Promise.all([
             self.page.setViewport({ width: 1360, height: 1080 }),
             self.page.setUserAgent(AGENTS),
@@ -44,6 +45,7 @@ const self = {
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
     typeSearch: async (search, inputSelector) => {
+        console.log("Realizando busca na página");
         await self.page.type(inputSelector, search);
         await self.page.keyboard.press('Enter');
         await self.waitPageRender();
@@ -102,8 +104,8 @@ const self = {
      * @param {object} config Objeto contendo a configuração para leitura da página
      * @returns {number} Quantidade de resultados capturados
      */
-    getResults: async (config) => {
-        
+    getResults: async (config, event) => {
+        console.log("Obtendo resultados");
         try {
             // Variáveis de controle para comparação de resultados
             let results = []; 
@@ -118,7 +120,7 @@ const self = {
                 let newResults = await self.parseResults(list, extractFunction); 
                 newResults = self.removeDuplicates(newResults, results); 
                 results = [ ...results, ...newResults ];
-                logHelper.createReportFiles(alias, newResults);
+                event.emit('results', alias, newResults); 
                 
                 await self.page.waitFor(button);
                 const nextButton = await self.page.$(button);
@@ -152,8 +154,7 @@ const self = {
      * @param {object} config Objeto contendo a configuração para leitura da página
      * @returns {Array} Lista de resultados obtidos do site
      */
-    getResultsWithInfiniteScroll: async (config) => {
-        
+    getResultsWithInfiniteScroll: async (config, event) => {
         try {
             let results = []; 
             let existContent = true; 
@@ -164,14 +165,13 @@ const self = {
             do {
                 let newResults = await self.parseResults(list, extractFunction); 
                 results = [ ...results, ...newResults ];
-                logHelper.createReportFiles(alias, results);
+                event.emit('results', alias, newResults); 
 
                 existContent = await self.hasFinishResults(button);
                 if(existContent && newResults.length > 0) {
                     await self.scrollPage();
                     await self.page.waitFor(list);
                 } else {
-                    logHelper.createReportFiles(alias, results);
                     existContent = false;
                     break;
                 }

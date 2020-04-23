@@ -30,12 +30,12 @@ const self = {
      * 
      * @param {string} search Termo a ser buscado no site
      */
-    getResults: async (search) => {
+    getResults: async (search, event) => {
         self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults;
         
-        return scrap.getResults(self.config);
+        return scrap.getResults(self.config, event);
     },
 
     /**

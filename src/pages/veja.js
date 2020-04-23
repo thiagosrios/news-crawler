@@ -26,11 +26,11 @@ const self = {
      * informações da página através dos seletores e do método de
      * callback para realizar a extração dos dados em cada página
      */
-    getResults: async () => {
+    getResults: async (search, event) => {
         self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
         self.config.extractFunction = self.extractResults;
         
-        return scrap.getResults(self.config);
+        return scrap.getResults(self.config, event);
     },
 
     /**

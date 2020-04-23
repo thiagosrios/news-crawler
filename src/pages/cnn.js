@@ -27,7 +27,7 @@ const self = {
      * callback para realizar a extração dos dados em cada página
      */
     getResults: async () => {
-        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: false }); 
+        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true }); 
         self.config.extractFunction = self.extractResults;
 
         return scrap.getResults(self.config);

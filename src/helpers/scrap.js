@@ -25,12 +25,13 @@ const self = {
         const configuration = config ? config : { headless: true }; 
         self.browser = await puppeteer.launch(configuration);
         self.page = await self.browser.newPage(); 
-        self.page.setViewport({ width: 1360, height: 1080 });
-        self.page.setUserAgent(AGENTS);
         self.page.setDefaultNavigationTimeout(0);
 
-        // Configura página a ser acessada
-        await self.page.goto(url, IDLE);
+        await Promise.all([
+            self.page.setViewport({ width: 1360, height: 1080 }),
+            self.page.setUserAgent(AGENTS),
+            self.page.goto(url, IDLE)
+        ]);
 
         return self;
     },
@@ -45,7 +46,7 @@ const self = {
     typeSearch: async (search, inputSelector) => {
         await self.page.type(inputSelector, search);
         await self.page.keyboard.press('Enter');
-        await self.waitPageRender(); 
+        await self.waitPageRender();
     }, 
 
     /**
@@ -87,9 +88,11 @@ const self = {
      */
     scrollPage: async () => {
         let previousHeight = await self.page.evaluate('document.body.scrollHeight');
-        await self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)');
-        await self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`);
-        await self.page.waitFor(TIME_TO_WAIT); 
+        await Promise.all([
+            self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)'),
+            self.page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`),
+            self.page.waitFor(TIME_TO_WAIT)
+        ]);
     },
 
     /**
@@ -111,11 +114,13 @@ const self = {
             const { alias, type, extractFunction } = config;
 
             do {
+                await self.page.waitFor(list);
                 let newResults = await self.parseResults(list, extractFunction); 
                 newResults = self.removeDuplicates(newResults, results); 
                 results = [ ...results, ...newResults ];
                 logHelper.createReportFiles(alias, newResults);
                 
+                await self.page.waitFor(button);
                 const nextButton = await self.page.$(button);
                 if(nextButton && newResults.length > 0) {
                     if(type === 'pagination') {
@@ -159,7 +164,8 @@ const self = {
             do {
                 let newResults = await self.parseResults(list, extractFunction); 
                 results = [ ...results, ...newResults ];
-                
+                logHelper.createReportFiles(alias, results);
+
                 existContent = await self.hasFinishResults(button);
                 if(existContent && newResults.length > 0) {
                     await self.scrollPage();

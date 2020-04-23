@@ -1,24 +1,20 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
-const page = require('./pages/correio');
 
-(async () => {
+(() => {
+    const search = 'covid';
+    const pages = [ 'correio' ]; 
     const start = new Date();
-    const config = page.config;
-    const results = await extractPage(config);
-    const duration = date.calculateElapsedTime(start);
-    log.logToFile(`Site: ${config.site} - Registros: ${results} - Início: ${start.toISOString()} - Duração: ${duration}`, 'info');
+
+    for (const page of pages) {
+        let script = require(`./pages/${page}`);
+        script.getResults(search)
+            .then(results => logElapsedTime(script.config, start, results))
+            .catch(error => log.logError(error));
+    }
 })();
 
-async function extractPage() {
-    let total = 0;
-    const search = 'covid';
-        
-    await page.getResults(search)
-        .then(result => { 
-            total = result 
-        })
-        .catch(error => log.logError(error));
-    
-    return total;
+function logElapsedTime(config, start, results) {
+    const duration = date.calculateElapsedTime(start);
+    log.logToFile(`Site: ${config.site} - Registros: ${results.length} - Início: ${start.toISOString()} - Duração: ${duration}`, 'info');
 }

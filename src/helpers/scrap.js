@@ -98,6 +98,20 @@ const self = {
     },
 
     /**
+     * Retorna instância do botão que permite a continuação da navegação 
+     * da página, através do seletor informado no parâmetro
+     * 
+     * @param {string} buttonSelector Nome do seletor para identificação do botão
+     * @returns {objeto} Retorna element handle da biblioteca puppeteer
+     */
+    getButton: async (buttonSelector) => {
+        await self.page.waitFor(buttonSelector);
+        const button = await self.page.$(buttonSelector);
+
+        return button;
+    },
+
+    /**
      * Obtém resultados extraídos e identificados na página, retornando um array
      * com os objetos estruturados com as informações
      * 
@@ -122,8 +136,7 @@ const self = {
                 results = [ ...results, ...newResults ];
                 event.emit('results', alias, newResults); 
                 
-                await self.page.waitFor(button);
-                const nextButton = await self.page.$(button);
+                const nextButton = await self.getButton(button);
                 if(nextButton && newResults.length > 0) {
                     if(type === 'pagination') {
                         await nextButton.click();

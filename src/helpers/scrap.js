@@ -74,6 +74,7 @@ const self = {
      */
     getTotalOfResults: async (selector) => {
         let total = 0; 
+        await self.page.waitFor(selector);
         const element = await self.page.$eval((selector),(node => node.innerText.trim()));
         
         if (element !== "") {
@@ -98,17 +99,16 @@ const self = {
     },
 
     /**
-     * Retorna instância do botão que permite a continuação da navegação 
-     * da página, através do seletor informado no parâmetro
+     * Retorna instância de element handle através do seletor informado
      * 
-     * @param {string} buttonSelector Nome do seletor para identificação do botão
+     * @param {string} selector Nome do seletor para identificação do elemento
      * @returns {objeto} Retorna element handle da biblioteca puppeteer
      */
-    getButton: async (buttonSelector) => {
-        await self.page.waitFor(buttonSelector);
-        const button = await self.page.$(buttonSelector);
+    getSelector: async (selector) => {
+        await self.page.waitFor(selector);
+        const element = await self.page.$(selector);
 
-        return button;
+        return element;
     },
 
     /**
@@ -136,7 +136,7 @@ const self = {
                 results = [ ...results, ...newResults ];
                 event.emit('results', alias, newResults); 
                 
-                const nextButton = await self.getButton(button);
+                const nextButton = await self.getSelector(button);
                 if(nextButton && newResults.length > 0) {
                     if(type === 'pagination') {
                         await nextButton.click();

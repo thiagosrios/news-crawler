@@ -29,12 +29,10 @@ const self = {
      * extração dos dados em cada página
      * 
      * @param {string} search Termo a ser buscado no site
-     * @param {object} last Objeto com último registro extraído das páginas
      */
-    getResults: async (search, last = null) => {
+    getResults: async (search) => {
         self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
-        self.config.lastResult = last; 
         self.config.extractFunction = self.extractResults; 
 
         return scrap.getResults(self.config);

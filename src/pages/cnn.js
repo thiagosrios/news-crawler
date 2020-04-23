@@ -22,14 +22,9 @@ const self = {
 
     /**
      * Inicializa captura através da criação de objeto do Puppeter, 
-     * direcionando para acesso à URL espeficada. Após o carregamento 
-     * página, o termo a ser pesquisado é digitado no input e o evento 
-     * de enter é executado. Em seguida, obtém informações da página 
-     * através dos seletores e do método de callback para realizar a
-     * extração dos dados em cada página
-     * 
-     * @param {string} search Termo a ser buscado no site
-     * @param {object} last Objeto com último registro extraído das páginas
+     * direcionando para acesso à URL espeficada. Em seguida, obtém 
+     * informações da página através dos seletores e do método de
+     * callback para realizar a extração dos dados em cada página
      */
     getResults: async () => {
         self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: false }); 

@@ -1,6 +1,5 @@
 const log = require('./helpers/log'); 
 const date = require('./helpers/date');
-const file = require('./helpers/file');
 const page = require('./pages/correio');
 
 (async () => {
@@ -11,12 +10,11 @@ const page = require('./pages/correio');
     log.logToFile(`Site: ${config.site} - Registros: ${results} - Início: ${start.toISOString()} - Duração: ${duration}`, 'info');
 })();
 
-async function extractPage(config) {
+async function extractPage() {
     let total = 0;
     const search = 'covid';
-    const last = file.getMoreRecentResult(config.alias); 
-    
-    await page.getResults(search, last)
+        
+    await page.getResults(search)
         .then(result => { 
             total = result 
         })

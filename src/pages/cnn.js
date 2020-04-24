@@ -14,7 +14,7 @@ const self = {
         url: 'https://www.cnnbrasil.com.br/search?q=',
         selectors: {
             searchInput: '',
-            button: 'li.pagination__next',
+            button: 'ul > li.pagination__next > a',
             list: 'li.search-item'
         },
         resultsPerPage: 10,

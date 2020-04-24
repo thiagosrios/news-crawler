@@ -26,7 +26,7 @@ const self = {
         self.browser = await puppeteer.launch(configuration);
         self.page = await self.browser.newPage(); 
         self.page.setDefaultNavigationTimeout(0);
-        
+
         console.log("Configurando page e indo para endereço"); 
         await Promise.all([
             self.page.setViewport({ width: 1360, height: 1080 }),
@@ -112,6 +112,21 @@ const self = {
     },
 
     /**
+     * Executa clique de botão com evaluate
+     */
+    clickButtonEvaluate: async (selector) => {
+        const page = self.page;
+        await page.evaluate((selector) => {
+            const button = document.querySelector(selector);
+            const buttons = document.querySelectorAll(selector);
+            console.log(buttons);
+            if(button) {
+                button.click();
+            }
+        }, selector);
+    },
+
+    /**
      * Obtém resultados extraídos e identificados na página, retornando um array
      * com os objetos estruturados com as informações
      * 
@@ -130,16 +145,15 @@ const self = {
             const { alias, type, extractFunction } = config;
 
             do {
-                await self.page.waitFor(list);
-                let newResults = await self.parseResults(list, extractFunction); 
-                newResults = self.removeDuplicates(newResults, results); 
+                let newResults = await self.handleResults(list, extractFunction, results);
                 results = [ ...results, ...newResults ];
                 event.emit('results', alias, newResults); 
                 
                 const nextButton = await self.getSelector(button);
                 if(nextButton && newResults.length > 0) {
                     if(type === 'pagination') {
-                        await nextButton.click();
+                        // await nextButton.click();
+                        await self.page.$eval(button, el => el.click());
                         await self.page.waitFor(TIME_TO_WAIT);
                     } else {
                         await self.scrollPage();
@@ -158,6 +172,23 @@ const self = {
             self.closeBrowser();
             throw error; 
         }
+    },
+
+    /**
+     * Espera seletor ser rendererizado na página e manipula lista para 
+     * exclusão de duplicatadas
+     * 
+     * @param {string} listSelector Nome do seletor para identificação da lista
+     * @param {object} extractFunction Nome do callback usado para extração de resultados
+     * @param {Array} previousResults Lista de resultados anteriores para exclusão de duplicatas
+     * @returns {Array} Nova lista com os resultados processados
+     */
+    handleResults: async (listSelector, extractFunction, previousResults) => {
+        await self.page.waitFor(listSelector, { visible: true });
+        let newResults = await self.parseResults(listSelector, extractFunction); 
+        newResults = self.removeDuplicates(newResults, previousResults);
+
+        return newResults;
     },
 
     /**

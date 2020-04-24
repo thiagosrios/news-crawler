@@ -3,7 +3,7 @@ const ResultsEvents = require('./events/results-events');
 
 (() => {
     const search = 'covid';
-    const pages = [ 'veja' ]; 
+    const pages = [ 'cnn' ]; 
     const start = new Date();
     
     const event = new ResultsEvents(); 

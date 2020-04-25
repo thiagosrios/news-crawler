@@ -29,7 +29,7 @@ const self = {
      */
     getResults: async (search, event) => {
         const url = `${self.config.url}${search}`;
-        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true }); 
+        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true, site: self.config.site }); 
         self.config.extractFunction = self.extractResults;
 
         return scrap.getResults(self.config, event)

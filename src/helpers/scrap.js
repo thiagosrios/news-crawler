@@ -20,21 +20,24 @@ const self = {
      * @returns {object} Retorna objeto com a instância do browser e page através da biblioteca puppeteer
      */
     createBrowserAndSetPage: async (url, config) => {
-        // Cria objetos browser e page
-        console.log("Criando browser");
-        const configuration = config ? config : { headless: true }; 
-        self.browser = await puppeteer.launch(configuration);
-        self.page = await self.browser.newPage(); 
-        self.page.setDefaultNavigationTimeout(0);
-
-        console.log("Configurando page e indo para endereço"); 
-        await Promise.all([
-            self.page.setViewport({ width: 1360, height: 1080 }),
-            self.page.setUserAgent(AGENTS),
-            self.page.goto(url, IDLE)
-        ]);
-
-        return self;
+        try {
+            console.log("Criando Browser");
+            const configuration = config ? config : { headless: true }; 
+            self.browser = await puppeteer.launch(configuration);
+            self.page = await self.browser.newPage(); 
+    
+            console.log(`Configurando página e indo para o site ${config.site}`); 
+            await Promise.all([
+                self.page.setViewport({ width: 1360, height: 1080 }),
+                self.page.setUserAgent(AGENTS),
+                self.page.goto(url, IDLE)
+            ]);
+    
+            return self;
+        } catch (error) {
+            self.closeBrowser();
+            throw error;
+        }
     },
 
     /**
@@ -45,18 +48,25 @@ const self = {
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
     typeSearch: async (search, inputSelector) => {
-        console.log("Realizando busca na página");
-        await self.page.type(inputSelector, search);
-        await self.page.keyboard.press('Enter');
-        await self.waitPageRender();
+        try {
+            console.log("Realizando busca na página");
+            await self.page.waitFor(inputSelector);
+            await self.page.type(inputSelector, search);
+            await self.page.keyboard.press('Enter');
+            await self.waitPageRender();
+        } catch (error) {
+            self.closeBrowser();
+            throw error;
+        }
     }, 
 
     /**
      * Encerra instância do browser utilizado 
      */
     closeBrowser: async () => {
-        await self.page.close();
-        await self.browser.close(); 
+        if(self.browser !== null) {
+            await self.browser.close(); 
+        }
     }, 
 
     /**
@@ -118,8 +128,6 @@ const self = {
         const page = self.page;
         await page.evaluate((selector) => {
             const button = document.querySelector(selector);
-            const buttons = document.querySelectorAll(selector);
-            console.log(buttons);
             if(button) {
                 button.click();
             }
@@ -134,7 +142,7 @@ const self = {
      * @returns {number} Quantidade de resultados capturados
      */
     getResults: async (config, event) => {
-        console.log("Obtendo resultados");
+        console.log(`Obtendo resultados de: ${config.site}`);
         try {
             // Variáveis de controle para comparação de resultados
             let results = []; 
@@ -150,9 +158,8 @@ const self = {
                 event.emit('results', alias, newResults); 
                 
                 const nextButton = await self.getSelector(button);
-                if(nextButton && newResults.length > 0) {
+                if(nextButton && newResults.length > 0 && results.length <= 50) {
                     if(type === 'pagination') {
-                        // await nextButton.click();
                         await self.page.$eval(button, el => el.click());
                         await self.page.waitFor(TIME_TO_WAIT);
                     } else {

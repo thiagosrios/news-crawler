@@ -1,5 +1,5 @@
-const assert = require('assert');
-const fileHelper = require('../src/helpers/file'); 
+import assert from 'assert';
+import fileHelper from '../src/helpers/file';
 
 describe('File Helper', () => {
 

@@ -336,4 +336,5 @@ const self = {
     }
 }
 
-module.exports = self;
+const scrapHelper = self; 
+export default scrapHelper;

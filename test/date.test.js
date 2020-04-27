@@ -1,25 +1,25 @@
-const assert = require('assert');
-const date = require('../src/helpers/date');
+import assert from 'assert';
+import dateHelper from '../src/helpers/date';
 
 describe('Date Helper', () => {
 
     describe('getTimestamp', () => {
         it('deve retornar timestamp', () => {
-            const now = date.getTimestamp();
+            const now = dateHelper.getTimestamp();
             assert.notEqual(now, null);
         });
     });
 
     describe('getDate', () => {
         it('deve retornar data atual', () => {
-            const now = date.getDate();
+            const now = dateHelper.getDate();
             assert.notEqual(now, null);
         });
     });
 
     describe('getMonthByName', () => {
         it('deve retornar número do mês', () => {
-            const month = date.getMonthByName('Abril');
+            const month = dateHelper.getMonthByName('Abril');
             assert.notEqual(month, null);
         });
     });
@@ -28,7 +28,7 @@ describe('Date Helper', () => {
         it('deve calcular tempo de duração a partir de instante informado', () => {
             const now = new Date();
             setTimeout(() => {
-                let duration = date.calculateElapsedTime(now);
+                let duration = dateHelper.calculateElapsedTime(now);
                 assert.notEqual(duration, null);
                 assert.notEqual(duration, "00:00:00:000");
             }, 2000);
@@ -37,21 +37,21 @@ describe('Date Helper', () => {
 
     describe('parseData', () => {
         it('deve converter string no formato dd/mm/yyyy hh:mm:ss em objeto', () => {
-            const datetime = date.parseData('20/10/2020 00h00');
-            assert.notEqual(datetime, null);
-            assert.notEqual(datetime.timestamp, null);
+            const dateHelpertime = dateHelper.parseData('20/10/2020 00h00');
+            assert.notEqual(dateHelpertime, null);
+            assert.notEqual(dateHelpertime.timestamp, null);
         });
 
         it('deve converter texto com expressão de data em objeto', () => {
-            const datetime = date.parseData('há 2 horas');
-            assert.notEqual(datetime, null);
-            assert.notEqual(datetime.timestamp, null);
+            const dateHelpertime = dateHelper.parseData('há 2 horas');
+            assert.notEqual(dateHelpertime, null);
+            assert.notEqual(dateHelpertime.timestamp, null);
         })
     });
 
     describe('extractDate', () => {
         it('deve extrair objeto de data da string no formato dd/mm/yyyy hh:mm:ss', () => {
-            const test = date.extractDate('10/10/2020 10h00');
+            const test = dateHelper.extractDate('10/10/2020 10h00');
             assert.notEqual(test, null);
             assert.equal(test.day, 10);
         });
@@ -59,7 +59,7 @@ describe('Date Helper', () => {
 
     describe('extractDateFromText', () => {
         it('deve extrair objeto de data da string com expressão de momento', () => {
-            const test = date.extractDateFromText('publica há 2 dias');
+            const test = dateHelper.extractDateFromText('publica há 2 dias');
             assert.notEqual(test, null);
             assert.notEqual(test.timestamp, null);
         });
@@ -67,7 +67,7 @@ describe('Date Helper', () => {
 
     describe('extractDateFromText', () => {
         it('deve extrair objeto de data da string com expressão de momento', () => {
-            const test = date.getUnifOfTime('dias');
+            const test = dateHelper.getUnifOfTime('dias');
             assert.notEqual(test, null);
             assert.equal(test, 'days');
         });

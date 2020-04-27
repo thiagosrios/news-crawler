@@ -1,6 +1,6 @@
-const assert = require('assert');
-const log = require('../src/helpers/log'); 
-const file = require('../src/helpers/file');
+import assert from 'assert';
+import fileHelper from '../src/helpers/file';
+import logHelper from '../src/helpers/log';
 
 const getErrorException = () => {
     const exception = new TypeError();
@@ -13,15 +13,15 @@ describe('Log Helper', () => {
 
     describe('getErrorMessage', () => {
         it('deve retornar mensagem de erro', () => {
-            const error = log.getErrorMessage(getErrorException());
+            const error = logHelper.getErrorMessage(getErrorException());
             assert.notEqual(error, '');
         });
     });
 
     describe('logToFile', () => {
         it('deve criar arquivo de log com erro', () => {
-            log.logToFile(getErrorException());
-            const files = file.readDirectory('tmp/logs');
+            logHelper.logToFile(getErrorException());
+            const files = fileHelper.readDirectory('tmp/logs');
             assert.notEqual(files.length, null);
         });
     });

@@ -16,7 +16,7 @@ const logHelper = {
     createReportFiles: (filename, content) => {
         const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
         const data = JSON.stringify(content, null, 4); 
-        fileHelper.writeToFile(self.RESULT_DIR, fullpath, data);
+        fileHelper.writeToFile(logHelper.RESULT_DIR, fullpath, data);
     },
 
     /**
@@ -28,7 +28,7 @@ const logHelper = {
     logToFile: (message, type = 'error') => {
         const filename = `${type}-${dateHelper.getDate()}.log`; 
         const data = `${dateHelper.getTimestamp()}: ${message}\n`;
-        fileHelper.writeToFile(self.LOG_DIR, filename, data);
+        fileHelper.writeToFile(logHelper.LOG_DIR, filename, data);
     }, 
 
     /**
@@ -42,7 +42,7 @@ const logHelper = {
         const duration = dateHelper.calculateElapsedTime(start);
         const qtdResults = results ? results.length : 0;
         const startString = start.toISOString();
-        self.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
+        logHelper.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
     },
 
     /**
@@ -52,8 +52,8 @@ const logHelper = {
      * @param {object} error Exception gerada para criação do log
      */
     logError: (error) => {
-        let message = self.getErrorMessage(error);
-        self.logToFile(message);
+        let message = logHelper.getErrorMessage(error);
+        logHelper.logToFile(message);
     },
 
     /**

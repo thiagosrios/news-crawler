@@ -30,17 +30,20 @@ const self = {
     getResults: async () => {
         self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true, site: self.config.site });
         self.config.extractFunction = self.extractResults;
+        const start = new Date();
+        let count = 0;
         
         scrapHelper.getResultsFromObservable(self.config)
             .subscribe(
                 results => {
-                    console.log(results);
+                    count += results.length;
                     logHelper.createReportFiles(self.config.alias, results);
                 }, 
                 error => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
-                }
+                },
+                () => logHelper.logElapsedTime(start, count, self.config.site)
             );
     },
 

@@ -33,17 +33,20 @@ const self = {
         const urlBase = `${url}${search}`;
         self.scrap = await scrapHelper.createBrowserAndSetPage(urlBase, self.config); 
         self.config.extractFunction = self.extractResults;
-        
+        const start = new Date();
+        let count = 0; 
+
         scrapHelper.getResultsFromObservable(self.config)
             .subscribe(
-                results => {
-                    console.log(results);
-                    logHelper.createReportFiles(self.config.alias, results);
+                next => {
+                    count += next.newResults.length;
+                    logHelper.createReportFiles(self.config.alias, next);
                 }, 
                 error => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
-                }
+                },
+                () => logHelper.logElapsedTime(start, count, self.config.site)
             );
     },
 

@@ -141,53 +141,6 @@ const self = {
     },
 
     /**
-     * Obtém resultados extraídos e identificados na página, retornando um array
-     * com os objetos estruturados com as informações
-     * 
-     * @param {object} config Objeto contendo a configuração para leitura da página
-     * @returns {number} Quantidade de resultados capturados
-     */
-    getResults: async (config, event) => {
-        console.log(`Obtendo resultados de: ${config.site}`);
-        try {
-            // Variáveis de controle para comparação de resultados
-            let results = []; 
-            let existContent = true; 
-
-            // Cria variáveis usadas no loop a partir do objeto config
-            const { button, list } = config.selectors;
-            const { alias, type, extractFunction } = config;
-
-            do {
-                let newResults = await self.handleResults(list, extractFunction, results);
-                results = [ ...results, ...newResults ];
-                event.emit('results', alias, newResults); 
-                
-                const nextButton = await self.getSelector(button);
-                if(nextButton && newResults.length > 0 && results.length <= 50) {
-                    if(type === 'pagination') {
-                        await self.page.$eval(button, el => el.click());
-                        await self.page.waitFor(TIME_TO_WAIT);
-                    } else {
-                        await self.scrollPage();
-                    }
-                } else {
-                    existContent = false;
-                    break; 
-                }
-
-            } while(existContent);             
-            
-            self.closeBrowser();
-            return results.length; 
-
-        } catch (error) {
-            self.closeBrowser();
-            throw error; 
-        }
-    },
-
-    /**
      * Espera seletor ser rendererizado na página e manipula lista para 
      * exclusão de duplicatadas
      * 
@@ -299,6 +252,13 @@ const self = {
         return false;
     },
 
+    /**
+     * Obtém resultados extraídos e identificados na página, retornando um array
+     * com os objetos estruturados com as informações
+     * 
+     * @param {object} config Objeto contendo a configuração para leitura da página
+     * @returns {Observable} Retorna observable para consumo de resultados das extracões
+     */
     getResultsFromObservable: (config) => {
         try {
             let results = []; 
@@ -308,14 +268,14 @@ const self = {
             const { button, list } = config.selectors;
             const { alias, type, extractFunction } = config;
 
-            const observable = Observable.create(async subject => {
+            return Observable.create(async subject => {
                 do {
                     let newResults = await self.handleResults(list, extractFunction, results);
                     results = [ ...results, ...newResults ];
                     subject.next({ alias, newResults }); 
                     
                     const nextButton = await self.getSelector(button);
-                    if(nextButton && newResults.length > 0) {
+                    if(nextButton && newResults.length > 0 && results.length <= 50) {
                         if(type === 'pagination') {
                             await self.page.$eval(button, el => el.click());
                             await self.page.waitFor(TIME_TO_WAIT);
@@ -323,6 +283,7 @@ const self = {
                             await self.scrollPage();
                         }
                     } else {
+                        subject.complete();
                         self.closeBrowser();
                         existContent = false;
                         break; 
@@ -330,9 +291,6 @@ const self = {
     
                 } while(existContent);             
             });
-            
-            return observable; 
-
         } catch (error) {
             self.closeBrowser();
             throw error; 

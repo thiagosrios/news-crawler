@@ -2,7 +2,7 @@
 
 (() => {
     const search = 'covid';
-    const pages = [ 'correio' ]; 
+    const pages = [ 'cnn' ]; 
     // const start = new Date();
 
     for (const page of pages) {

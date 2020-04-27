@@ -40,9 +40,8 @@ const logHelper = {
      * @param {object} results Array de resultados
      * @param {name} name Nome do site em que os resultados foram processados
      */
-    logElapsedTime(start, results, name) {
+    logElapsedTime(start, qtdResults, name) {
         const duration = dateHelper.calculateElapsedTime(start);
-        const qtdResults = results ? results.length : 0;
         const startString = start.toISOString();
         logHelper.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
     },

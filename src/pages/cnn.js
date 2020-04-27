@@ -31,12 +31,12 @@ const self = {
     getResults: async (search) => {
         const { url } = self.config;
         const urlBase = `${url}${search}`;
-        self.scrap = await scrapHelper.createBrowserAndSetPage(urlBase, self.config); 
+        self.scrap = await scrapHelper.createBrowserAndSetPage(urlBase, self.config);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0; 
 
-        scrapHelper.getResultsFromObservable(self.config)
+        scrapHelper.getResults(self.config)
             .subscribe(
                 next => {
                     count += next.newResults.length;

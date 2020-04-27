@@ -38,7 +38,7 @@ const self = {
         const start = new Date();
         let count = 0;
         
-        scrapHelper.getResultsFromObservable(self.config)
+        scrapHelper.getResults(self.config)
             .subscribe(
                 results => {
                     count += results.length;

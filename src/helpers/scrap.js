@@ -259,7 +259,7 @@ const self = {
      * @param {object} config Objeto contendo a configuração para leitura da página
      * @returns {Observable} Retorna observable para consumo de resultados das extracões
      */
-    getResultsFromObservable: (config) => {
+    getResults: (config) => {
         try {
             let results = []; 
             let existContent = true; 

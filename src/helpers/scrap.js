@@ -120,24 +120,16 @@ const self = {
      * @returns {objeto} Retorna element handle da biblioteca puppeteer
      */
     getSelector: async (selector) => {
-        console.log("Buscando seletor");
-        await self.page.waitFor(selector);
-        const element = await self.page.$(selector);
+        try {
+            console.log(`Buscando seletor: ${selector}`);
+            await self.page.waitFor(selector);
+            const element = await self.page.$$(selector);
 
-        return element;
-    },
-
-    /**
-     * Executa clique de botão com evaluate
-     */
-    clickButtonEvaluate: async (selector) => {
-        const page = self.page;
-        await page.evaluate((selector) => {
-            const button = document.querySelector(selector);
-            if(button) {
-                button.click();
-            }
-        }, selector);
+            return element;
+        } catch (error) {
+            console.log(error);
+            throw error;
+        }
     },
 
     /**
@@ -158,46 +150,6 @@ const self = {
             return newResults;
         } catch (error) {
             console.log(error);
-            throw error; 
-        }
-    },
-
-    /**
-     * Obtém resultados extraídos e identificados na página, retornando 
-     * um array com os objetos estruturados com as informações 
-     * 
-     * @param {object} config Objeto contendo a configuração para leitura da página
-     * @returns {Array} Lista de resultados obtidos do site
-     */
-    getResultsWithInfiniteScroll: async (config, event) => {
-        try {
-            let results = []; 
-            let existContent = true; 
-
-            const { button, list } = config.selectors;
-            const { alias, extractFunction } = config;
-            
-            do {
-                let newResults = await self.parseResults(list, extractFunction); 
-                results = [ ...results, ...newResults ];
-                event.emit('results', alias, newResults); 
-
-                existContent = await self.hasFinishResults(button);
-                if(existContent && newResults.length > 0) {
-                    await self.scrollPage();
-                    await self.page.waitFor(list);
-                } else {
-                    existContent = false;
-                    break;
-                }
-
-            } while(existContent);             
-            
-            self.closeBrowser();
-            return results.length; 
-
-        } catch (error) {
-            self.closeBrowser();
             throw error; 
         }
     },
@@ -237,22 +189,6 @@ const self = {
     },
 
     /**
-     * Verifica elemento indicativo de encerramento de registros para 
-     * uma página, para determinar a execução da rolagem por mais conteúdo
-     * 
-     * @param {string} selector Nome do seletor para identificar se há indícios de resultados
-     * @returns {boolean} Indicação de existência de elementos
-     */
-    hasFinishResults: async (selector) => {
-        let hasNoContent = await self.page.$$(selector);
-        if(hasNoContent.length === 0) {
-            return true;
-        }
-
-        return false;
-    },
-
-    /**
      * Obtém resultados extraídos e identificados na página, retornando um array
      * com os objetos estruturados com as informações
      * 
@@ -274,18 +210,12 @@ const self = {
                     results = [ ...results, ...newResults ];
                     subject.next({ alias, newResults }); 
                     
-                    const nextButton = await self.getSelector(button);
-                    if(nextButton && newResults.length > 0 && results.length <= 50) {
-                        if(type === 'pagination') {
-                            await self.page.$eval(button, el => el.click());
-                            await self.page.waitFor(TIME_TO_WAIT);
-                        } else {
-                            await self.scrollPage();
-                        }
+                    if(newResults.length > 0) {
+                        await self.loadNextResults(type, button);
                     } else {
+                        existContent = false;
                         subject.complete();
                         self.closeBrowser();
-                        existContent = false;
                         break; 
                     }
     
@@ -295,6 +225,26 @@ const self = {
             self.closeBrowser();
             throw error; 
         }
+    }, 
+
+    /**
+     * Método auxiliar para carregamento de novos resultados, seja por paginação ou scroll
+     * 
+     * @param {string} type Tipo navegação da página para carregamento de resultados
+     * @param {string} buttonSelector Nome do seletor do botão para click
+     */
+    loadNextResults: async (type, buttonSelector) => {
+        if(type === 'pagination') {
+            const nextButton = await self.getSelector(buttonSelector)
+                .catch(error => console.log(error));
+            if(nextButton) {
+                await self.page.$eval(buttonSelector, el => el.click());
+            }
+        } else {
+            await self.scrollPage();
+        }
+
+        await self.page.waitFor(TIME_TO_WAIT);
     }
 }
 

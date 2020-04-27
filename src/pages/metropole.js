@@ -1,4 +1,5 @@
 import dateHelper from '../helpers/date';
+import logHelper from '../helpers/log'; 
 import scrapHelper from '../helpers/scrap';
 
 /**
@@ -14,10 +15,11 @@ const self = {
         selectors: {
             searchInput: 'div.busca > form > input[name=busca]',
             button: 'div#infinitScrollData > p[class="alert alert-warning"]',
-            list: 'div#infinitScrollData > article[class="noticia"]'
+            list: 'article.noticia'
         },
         resultsPerPage: 20,
-        type: 'scroll'
+        type: 'scroll',
+        headless: true
     },
     
     /**
@@ -30,12 +32,25 @@ const self = {
      * 
      * @param {string} search Termo a ser buscado no site
      */
-    getResults: async (search, event) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true });
+    getResults: async (search) => {
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, self.config);
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults; 
+        const start = new Date();
+        let count = 0;
 
-        return scrapHelper.getResultsWithInfiniteScroll(self.config, event);
+        scrapHelper.getResults(self.config)
+            .subscribe(
+                results => {
+                    count += results.length;
+                    logHelper.createReportFiles(self.config.alias, results);
+                }, 
+                error => { 
+                    logHelper.logError(error);
+                    scrapHelper.closeBrowser();
+                },
+                () => logHelper.logElapsedTime(start, count, self.config.site)
+            );
     },
 
     /**
@@ -54,7 +69,7 @@ const self = {
                 let url = await item.$eval('figure > figcaption > h2 > a', node => node.getAttribute('href'));
                 let dataInfo = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
                 
-                if(title !== "" && url !== "" && type === 'NOTICIA') {
+                if(title !== "" && type === 'NOTICIA') {
                     const data = dateHelper.parseData(dataInfo);
                     results.push({ title, url, site: self.config.site, date: data.timestamp });            
                 }

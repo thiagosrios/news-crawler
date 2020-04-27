@@ -1,3 +1,4 @@
+import { Observable } from "rxjs"; 
 const puppeteer = require('puppeteer');
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
@@ -64,6 +65,7 @@ const self = {
      * Encerra instância do browser utilizado 
      */
     closeBrowser: async () => {
+        console.log("Encerrando Browser");
         if(self.browser !== null) {
             await self.browser.close(); 
         }
@@ -73,6 +75,7 @@ const self = {
      * Adiciona espera para página ser totalmente carregada
      */
     waitPageRender: async () => {
+        console.log("Esperando página ser carregada");
         await self.page.waitForNavigation(IDLE); 
     },
 
@@ -100,6 +103,7 @@ const self = {
      * através da função de scrollHeight 
      */
     scrollPage: async () => {
+        console.log("Executando scrolldown na página");
         let previousHeight = await self.page.evaluate('document.body.scrollHeight');
         await Promise.all([
             self.page.evaluate('window.scrollTo(0, document.body.scrollHeight)'),
@@ -115,6 +119,7 @@ const self = {
      * @returns {objeto} Retorna element handle da biblioteca puppeteer
      */
     getSelector: async (selector) => {
+        console.log("Buscando seletor");
         await self.page.waitFor(selector);
         const element = await self.page.$(selector);
 
@@ -286,6 +291,47 @@ const self = {
         }
 
         return false;
+    },
+
+    getResultsFromObservable: (config) => {
+        console.log(`Obtendo resultados de: ${config.site}`);
+        try {
+            let results = []; 
+            let existContent = true; 
+
+            // Cria variáveis usadas no loop a partir do objeto config
+            const { button, list } = config.selectors;
+            const { alias, type, extractFunction } = config;
+
+            const observable = Observable.create(async subject => {
+                do {
+                    let newResults = await self.handleResults(list, extractFunction, results);
+                    results = [ ...results, ...newResults ];
+                    subject.next({ alias, newResults }); 
+                    
+                    const nextButton = await self.getSelector(button);
+                    if(nextButton && newResults.length > 0 && results.length <= 5) {
+                        if(type === 'pagination') {
+                            await self.page.$eval(button, el => el.click());
+                            await self.page.waitFor(TIME_TO_WAIT);
+                        } else {
+                            await self.scrollPage();
+                        }
+                    } else {
+                        self.closeBrowser();
+                        existContent = false;
+                        break; 
+                    }
+    
+                } while(existContent);             
+            });
+            
+            return observable; 
+
+        } catch (error) {
+            self.closeBrowser();
+            throw error; 
+        }
     }
 }
 

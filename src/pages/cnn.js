@@ -1,6 +1,6 @@
 const dateHelper = require('../helpers/date');
 const scrap = require('../helpers/scrap');
-const logHelper = require('../helpers/log'); 
+// const logHelper = require('../helpers/log'); 
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -18,7 +18,9 @@ const self = {
             list: 'li.search-item'
         },
         resultsPerPage: 10,
-        type: 'pagination'
+        type: 'pagination',
+        headless: true,
+        extractFunction: self.extractResults
     },
 
     /**
@@ -27,13 +29,21 @@ const self = {
      * informações da página através dos seletores e do método de
      * callback para realizar a extração dos dados em cada página
      */
-    getResults: async (search, event) => {
-        const url = `${self.config.url}${search}`;
-        self.scrap = await scrap.createBrowserAndSetPage(url, { headless: true, site: self.config.site }); 
-        self.config.extractFunction = self.extractResults;
+    getResults: async (search) => {
+        const { urlBase } = self.config;
+        const url = `${urlBase}${search}`;
+        self.scrap = await scrap.createBrowserAndSetPage(url, self.config); 
 
-        return scrap.getResults(self.config, event)
-            .catch(err => logHelper.logError(err));
+        let count = 0;
+        const i = scrap.getResultsFromObservable(self.config)
+            .subscribe(x => {
+                console.log(x);
+                count = x.length;
+            });
+
+        if(count === 0) {
+            i.unsubscribe();
+        }
     },
 
     /**

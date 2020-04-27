@@ -15,8 +15,6 @@ const ResultsEvents = require('./events/results-events');
 
     for (const page of pages) {
         let script = require(`./pages/${page}`);
-        script.getResults(search, event)
-            .then(results => logHelper.logElapsedTime(start, script.config.site, results))
-            .catch(error => logHelper.logError(error));
+        script.getResults(search, event);
     }
 })();

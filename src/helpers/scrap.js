@@ -197,11 +197,16 @@ const self = {
      * @returns {Array} Nova lista com os resultados processados
      */
     handleResults: async (listSelector, extractFunction, previousResults) => {
-        await self.page.waitFor(listSelector, { visible: true });
-        let newResults = await self.parseResults(listSelector, extractFunction); 
-        newResults = self.removeDuplicates(newResults, previousResults);
-
-        return newResults;
+        try {
+            await self.page.waitFor(listSelector, { visible: true });
+            let newResults = await self.parseResults(listSelector, extractFunction); 
+            newResults = self.removeDuplicates(newResults, previousResults);
+    
+            return newResults;
+        } catch (error) {
+            console.log(error);
+            throw error; 
+        }
     },
 
     /**
@@ -295,7 +300,6 @@ const self = {
     },
 
     getResultsFromObservable: (config) => {
-        console.log(`Obtendo resultados de: ${config.site}`);
         try {
             let results = []; 
             let existContent = true; 

@@ -1,5 +1,5 @@
-const date = require('../helpers/date');
-const scrap = require('../helpers/scrap'); 
+import dateHelper from '../helpers/date';
+import scrapHelper from '../helpers/scrap';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -31,11 +31,11 @@ const self = {
      * @param {string} search Termo a ser buscado no site
      */
     getResults: async (search, event) => {
-        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true });
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true });
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults; 
 
-        return scrap.getResultsWithInfiniteScroll(self.config, event);
+        return scrapHelper.getResultsWithInfiniteScroll(self.config, event);
     },
 
     /**
@@ -55,7 +55,7 @@ const self = {
                 let dataInfo = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
                 
                 if(title !== "" && url !== "" && type === 'NOTICIA') {
-                    const data = date.parseData(dataInfo);
+                    const data = dateHelper.parseData(dataInfo);
                     results.push({ title, url, site: self.config.site, date: data.timestamp });            
                 }
             }

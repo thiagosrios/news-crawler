@@ -1,5 +1,6 @@
-const date = require('../helpers/date');
-const scrap = require('../helpers/scrap');
+import dateHelper from '../helpers/date';
+import logHelper from '../helpers/log'; 
+import scrapHelper from '../helpers/scrap';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -30,12 +31,22 @@ const self = {
      * 
      * @param {string} search Termo a ser buscado no site
      */
-    getResults: async (search, event) => {
-        self.scrap = await scrap.createBrowserAndSetPage(self.config.url, { headless: true, site: self.config.site });
+    getResults: async (search) => {
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true, site: self.config.site });
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults; 
 
-        return scrap.getResults(self.config, event);
+        scrapHelper.getResultsFromObservable(self.config)
+            .subscribe(
+                results => {
+                    console.log(results);
+                    logHelper.createReportFiles(self.config.alias, results);
+                }, 
+                error => { 
+                    scrapHelper.closeBrowser();
+                    logHelper.logError(error)
+                }
+            );
     },
 
     /**
@@ -54,7 +65,7 @@ const self = {
                 let dataInfo = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
                 
                 if(title !== null && dataInfo !== null) {
-                    const data = date.parseData(dataInfo);
+                    const data = dateHelper.parseData(dataInfo);
                     results.push({ title, url, site: self.config.site, date: data.timestamp });            
                 }
             }

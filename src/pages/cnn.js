@@ -35,10 +35,16 @@ const self = {
         self.config.extractFunction = self.extractResults;
         
         scrapHelper.getResultsFromObservable(self.config)
-            .subscribe(results => {
-                console.log(results);
-                logHelper.createReportFiles(self.config.site, results);
-            });
+            .subscribe(
+                results => {
+                    console.log(results);
+                    logHelper.createReportFiles(self.config.alias, results);
+                }, 
+                error => { 
+                    scrapHelper.closeBrowser();
+                    logHelper.logError(error)
+                }
+            );
     },
 
     /**

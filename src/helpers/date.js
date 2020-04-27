@@ -1,4 +1,5 @@
-const moment = require('moment');
+import moment from 'moment';
+
 const ptBrDatetimeFormat = "DD/MM/YYYY HH:mm:ss"; 
 const unitOfTimes = {
     anos: 'years',
@@ -9,7 +10,7 @@ const unitOfTimes = {
     segundos: 'seconds'
 }; 
 
-const self = {
+const dateHelper = {
     
     /**
      * Retorna valor de timestamp para uso na criação dos arquivos
@@ -65,9 +66,9 @@ const self = {
         let datetime = {}; 
         if(date) {
             if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g)) {
-                datetime = self.extractDate(date);
+                datetime = dateHelper.extractDate(date);
             } else {
-                datetime = self.extractDateFromText(date);
+                datetime = dateHelper.extractDateFromText(date);
             }
         }
 
@@ -107,7 +108,7 @@ const self = {
         if(matches) {
             const parts = matches.map(String);
             const value = parts[0]; 
-            const unit = self.getUnifOfTime(date); 
+            const unit = dateHelper.getUnifOfTime(date); 
             const subtract = moment().subtract(value, unit); 
             datetime = { subtract };
             datetime.timestamp = subtract.format(ptBrDatetimeFormat);
@@ -133,4 +134,4 @@ const self = {
     }
 }
 
-module.exports = self; 
+export default dateHelper; 

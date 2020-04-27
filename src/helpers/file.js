@@ -1,6 +1,6 @@
-const fs = require('fs');
+import fs from 'fs'; 
 
-const self = {
+const fileHelper = {
 
     /**
      * Verifica existência do diretório e se não existir, cria de maneira recursiva
@@ -22,7 +22,7 @@ const self = {
      * @param {object} data Conteúdo que deve ser escrito no arquivo
      */
     writeToFile: (directory, filename, data) => {
-        self.checkDirectory(directory);
+        fileHelper.checkDirectory(directory);
         const fullpath = `${directory}/${filename}`;
 
         if (fs.existsSync(fullpath)) {
@@ -79,12 +79,12 @@ const self = {
     getMoreRecentResult: (filter) => {
         let last = null; 
         const folder = 'tmp/results';
-        const files = self.readDirectory(folder);
+        const files = fileHelper.readDirectory(folder);
         const filteredFiles = files.filter(file => file.includes(filter)); 
 
         if (filteredFiles.length) {
             const file = `${folder}/${filteredFiles[0]}`;
-            const content = self.readFile(file);
+            const content = fileHelper.readFile(file);
             const json = JSON.parse(content); 
             last = json.length ? json[0] : null;
         }
@@ -104,4 +104,4 @@ const self = {
     }
 }
 
-module.exports = self;
+export default fileHelper;

@@ -1,5 +1,6 @@
 import { Observable } from "rxjs"; 
-const puppeteer = require('puppeteer');
+import puppeteer from 'puppeteer';
+
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;

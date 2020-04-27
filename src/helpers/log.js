@@ -1,7 +1,7 @@
-const date = require('./date'); 
-const file = require('./file'); 
+import dateHelper from './date'; 
+import fileHelper from './file'; 
 
-const self = {    
+const logHelper = {    
     RESULT_DIR: 'tmp/results',
     LOG_DIR: 'tmp/logs',
 
@@ -14,9 +14,9 @@ const self = {
      * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
-        const fullpath = `${filename.toLowerCase()}-${date.getTimestamp()}.json`; 
+        const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
         const data = JSON.stringify(content, null, 4); 
-        file.writeToFile(self.RESULT_DIR, fullpath, data);
+        fileHelper.writeToFile(self.RESULT_DIR, fullpath, data);
     },
 
     /**
@@ -26,9 +26,9 @@ const self = {
      * @param {string} type Tipo de arquivo de log a ser criado
      */
     logToFile: (message, type = 'error') => {
-        const filename = `${type}-${date.getDate()}.log`; 
-        const data = `${date.getTimestamp()}: ${message}\n`;
-        file.writeToFile(self.LOG_DIR, filename, data);
+        const filename = `${type}-${dateHelper.getDate()}.log`; 
+        const data = `${dateHelper.getTimestamp()}: ${message}\n`;
+        fileHelper.writeToFile(self.LOG_DIR, filename, data);
     }, 
 
     /**
@@ -39,7 +39,7 @@ const self = {
      * @param {name} name Nome do site em que os resultados foram processados
      */
     logElapsedTime(start, results, name) {
-        const duration = date.calculateElapsedTime(start);
+        const duration = dateHelper.calculateElapsedTime(start);
         const qtdResults = results ? results.length : 0;
         const startString = start.toISOString();
         self.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
@@ -80,4 +80,4 @@ const self = {
     }
 }
 
-module.exports = self;
+export default logHelper;

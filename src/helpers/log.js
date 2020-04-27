@@ -14,9 +14,11 @@ const logHelper = {
      * @param {object} content Conteúdo que deve ser escrito no arquivo
      */
     createReportFiles: (filename, content) => {
-        const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
-        const data = JSON.stringify(content, null, 4); 
-        fileHelper.writeToFile(logHelper.RESULT_DIR, fullpath, data);
+        if(filename !== null && content !== null) {
+            const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
+            const data = JSON.stringify(content, null, 4); 
+            fileHelper.writeToFile(logHelper.RESULT_DIR, fullpath, data);
+        }
     },
 
     /**

@@ -311,7 +311,7 @@ const self = {
                     subject.next({ alias, newResults }); 
                     
                     const nextButton = await self.getSelector(button);
-                    if(nextButton && newResults.length > 0 && results.length <= 5) {
+                    if(nextButton && newResults.length > 0) {
                         if(type === 'pagination') {
                             await self.page.$eval(button, el => el.click());
                             await self.page.waitFor(TIME_TO_WAIT);

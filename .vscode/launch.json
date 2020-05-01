@@ -9,7 +9,7 @@
             "name": "Run",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/src/\\index.js",
+            "program": "${workspaceFolder}/\\index.js",
             "runtimeArgs": ["-r", "esm"]
         },
         {
@@ -19,7 +19,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "program": "${workspaceFolder}/src/\\index.js"
+            "program": "${workspaceFolder}/\\index.js"
         },
         {
             "type": "node",

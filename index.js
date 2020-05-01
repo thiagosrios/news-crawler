@@ -1,4 +1,4 @@
-// import logHelper from './helpers/log'; 
+// import logHelper from './src/helpers/log'; 
 
 (() => {
     const search = 'covid';
@@ -6,7 +6,7 @@
     // const start = new Date();
 
     for (const page of pages) {
-        let script = require(`./pages/${page}`);
+        let script = require(`./src/pages/${page}`);
         script.getResults(search);
     }
 })();

@@ -1,4 +1,5 @@
 import dateHelper from '../helpers/date';
+import httpHelper from '../helpers/http'; 
 import logHelper from '../helpers/log'; 
 import scrapHelper from '../helpers/scrap';
 
@@ -39,8 +40,14 @@ const self = {
         scrapHelper.getResults(self.config)
             .subscribe(
                 next => {
-                    count += next.newResults.length;
-                    logHelper.createReportFiles(self.config.alias, next);
+                    if(next) {
+                        count += next.newResults.length;
+                        logHelper.createReportFiles(self.config.alias, next);
+                        const results = next.newResults;
+                        for (const result of results) {
+                            httpHelper.postRequest(result, '/news');                                                        
+                        }
+                    }
                 }, 
                 error => { 
                     scrapHelper.closeBrowser();
@@ -67,6 +74,7 @@ const self = {
 
                 if(title !== "" && url !== "") {
                     const date = dateHelper.parseData(dataInfo);
+                    url = `https://www.cnnbrasil.com.br/${url}`;
                     results.push({ title, url, site: self.config.site, date });            
                 }
             }

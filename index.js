@@ -1,8 +1,6 @@
-// import logHelper from './src/helpers/log'; 
-
 (() => {
     const search = 'covid';
-    const pages = [ 'cnn' ]; 
+    const pages = [ 'g1' ]; 
     // const start = new Date();
 
     for (const page of pages) {

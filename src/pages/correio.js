@@ -34,31 +34,29 @@ const self = {
      * @param {string} search Termo a ser buscado no site
      */
     getResults: async (search) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
-        await self.scrap.typeSearch(search, self.config.selectors.searchInput);
+        const browser = await scrapHelper.createBrowser(self.config);
+        const page = await scrapHelper.createAndConfigurePage(self.config, browser);
+        await scrapHelper.typeSearch(page, search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0;
-        
-        scrapHelper.getResults(self.config)
+
+        return scrapHelper.getResults(page, self.config)
             .subscribe(
                 (next) => {
                     if(next) {
                         count += next.newResults.length;
                         logHelper.createReportFiles(self.config.alias, next);
-                        // const results = next.newResults;
-                        // for (const result of results) {
-                        //     httpHelper.postRequest(result, '/news');                                                        
-                        // }
                     }
                 }, 
                 (error) => { 
-                    scrapHelper.closeBrowser();
+                    scrapHelper.closePage(browser, page);
                     logHelper.logError(error)
                 },
                 () => { 
-                    scrapHelper.closeBrowser();
-                    logHelper.logElapsedTime(start, count, self.config.site) 
+                    scrapHelper.closePage(browser, page);
+                    logHelper.logElapsedTime(start, count, self.config.site);
+                    return false;
                 }
             );
     },

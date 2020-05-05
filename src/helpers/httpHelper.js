@@ -39,6 +39,12 @@ const HttpHelper = {
         } catch (error) {
             throw new Error('Erro ao enviar requisição');
         }
+    },
+
+    sendResults: (results, path = '/news') => {
+        for (const result of results) {
+            HttpHelper.postRequest(result, path);                                                        
+        }
     }
 };
 

@@ -20,7 +20,7 @@ const self = {
         },
         resultsPerPage: 10,
         type: 'pagination',
-        headless: false
+        headless: true
     },
 
     /**
@@ -31,30 +31,28 @@ const self = {
      */
     getResults: async (search) => {
         self.config.url = `${self.config.url}${search}`;
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
+        const browser = await scrapHelper.createBrowser(self.config);
+        const page = await scrapHelper.createAndConfigurePage(self.config, browser);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0; 
 
-        scrapHelper.getResults(self.config)
+        return scrapHelper.getResults(page, self.config)
             .subscribe(
                 (next) => {
                     if(next) {
                         count += next.newResults.length;
                         logHelper.createReportFiles(self.config.alias, next);
-                        // const results = next.newResults;
-                        // for (const result of results) {
-                        //     httpHelper.postRequest(result, '/news');                                                        
-                        // }
                     }
                 }, 
                 (error) => { 
-                    scrapHelper.closeBrowser();
+                    scrapHelper.closePage(browser, page);
                     logHelper.logError(error)
                 },
                 () => { 
-                    scrapHelper.closeBrowser();
-                    logHelper.logElapsedTime(start, count, self.config.site) 
+                    scrapHelper.closePage(browser, page);
+                    logHelper.logElapsedTime(start, count, self.config.site);
+                    return false;
                 }
             );
     },

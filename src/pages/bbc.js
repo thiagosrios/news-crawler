@@ -1,5 +1,4 @@
 import dateHelper from '../helpers/dateHelper';
-// import httpHelper from '../helpers/httpHelper'; 
 import logHelper from '../helpers/logHelper'; 
 import scrapHelper from '../helpers/scrapHelper';
 
@@ -14,13 +13,12 @@ const self = {
         alias: 'bbc',
         url: 'https://www.bbc.com/portuguese/search?q=',
         selectors: {
-            searchInput: '',
-            button: 'ul > li.pagination__next > a',
-            list: 'li.search-item'
+            button: 'div.ws-search-components > div.ws-search-pagination > a.ws-search-pagination__link.next',
+            list: 'div.ws-search-components > div.hard-news-unit'
         },
         resultsPerPage: 10,
         type: 'pagination',
-        headless: true
+        headless: false
     },
 
     /**
@@ -31,26 +29,28 @@ const self = {
      */
     getResults: async (search) => {
         self.config.url = `${self.config.url}${search}`;
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
+        const browser = await scrapHelper.createBrowser(self.config);
+        const page = await scrapHelper.createAndConfigurePage(self.config, browser);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
-        let count = 0; 
-
-        scrapHelper.getResults(self.config)
+        let count = 0;
+        
+        return scrapHelper.getResults(page, self.config)
             .subscribe(
-                next => {
+                (next) => {
                     if(next) {
                         count += next.newResults.length;
                         logHelper.createReportFiles(self.config.alias, next);
                     }
                 }, 
-                error => { 
-                    scrapHelper.closeBrowser();
+                (error) => { 
+                    scrapHelper.closePage(browser, page);
                     logHelper.logError(error)
                 },
                 () => { 
-                    scrapHelper.closeBrowser();
-                    logHelper.logElapsedTime(start, count, self.config.site) 
+                    scrapHelper.closePage(browser, page);
+                    logHelper.logElapsedTime(start, count, self.config.site);
+                    return false;
                 }
             );
     },
@@ -66,9 +66,9 @@ const self = {
         
         if(elements.length) {
             for(let item of elements) {
-                let title = await item.$eval('a > span.search-item__title', node => node.innerText.trim());
+                let title = await item.$eval('a', node => node.innerText.trim());
                 let url = await item.$eval('a', node => node.getAttribute('href'));
-                let dataInfo = await item.$eval('a > span.search-item__created-at', node => node.innerText.trim());
+                let dataInfo = await item.$eval('div > ul > li > div.date', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
                     const date = dateHelper.parseData(dataInfo);

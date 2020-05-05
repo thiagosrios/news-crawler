@@ -30,19 +30,25 @@ const self = {
      * callback para realizar a extração dos dados em cada página
      */
     getResults: async (search) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, self.config); 
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config); 
         await self.scrap.typeSearch(search, self.config.selectors.searchInput); 
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0; 
-
+        
         scrapHelper.getResults(self.config)
             .subscribe(
-                next => {
-                    count += next.newResults.length;
-                    logHelper.createReportFiles(self.config.alias, next);
+                (next) => {
+                    if(next) {
+                        count += next.newResults.length;
+                        logHelper.createReportFiles(self.config.alias, next);
+                        // const results = next.newResults;
+                        // for (const result of results) {
+                        //     httpHelper.postRequest(result, '/news');                                                        
+                        // }
+                    }
                 }, 
-                error => { 
+                (error) => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },

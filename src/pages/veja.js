@@ -19,7 +19,8 @@ const self = {
             list: 'div.card.not-loaded.list-item'
         },
         resultsPerPage: 5,
-        type: 'pagination'
+        type: 'pagination',
+        headless: true
     },
 
     /**
@@ -29,18 +30,24 @@ const self = {
      * callback para realizar a extração dos dados em cada página
      */
     getResults: async () => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true, site: self.config.site });
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0;
         
         scrapHelper.getResults(self.config)
             .subscribe(
-                results => {
-                    count += results.length;
-                    logHelper.createReportFiles(self.config.alias, results);
+                (next) => {
+                    if(next) {
+                        count += next.newResults.length;
+                        logHelper.createReportFiles(self.config.alias, next);
+                        // const results = next.newResults;
+                        // for (const result of results) {
+                        //     httpHelper.postRequest(result, '/news');                                                        
+                        // }
+                    }
                 }, 
-                error => { 
+                (error) => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },

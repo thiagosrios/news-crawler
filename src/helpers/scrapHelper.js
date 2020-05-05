@@ -14,21 +14,22 @@ const self = {
     page: null,
 
     /**
-     * Retorna nova instância do browser e cria page para
-     * acesso da url e inicialização do processo de scrap
+     * Retorna nova instância do browser e cria page para acesso da url e inicialização do processo de scrap
      * 
-     * @param {string} url Endereço a ser carregado pelo novo browser instanciado
-     * @param {object} config Objeto com configuração para criação do objeto browser
+     * @param {object} config Objeto com configuração para criação do objeto browser, 
+     * contendo url, modo e site, além de outras propriedades usadas durante o processo
+     * 
      * @returns {object} Retorna objeto com a instância do browser e page através da biblioteca puppeteer
      */
-    createBrowserAndSetPage: async (url, config) => {
+    createBrowserAndSetPage: async (config) => {
         try {
             console.log("Criando Browser");
+            const { url, site } = config;
             const configuration = config ? config : { headless: true }; 
-            self.browser = await puppeteer.launch(configuration);
+            self.browser = self.browser === null ? await puppeteer.launch(configuration) : self.browser;
             self.page = await self.browser.newPage(); 
     
-            console.log(`Configurando página e indo para o site ${config.site}`); 
+            console.log(`Configurando página e indo para o site ${site}`); 
             await Promise.all([
                 self.page.setViewport({ width: 1360, height: 1080 }),
                 self.page.setUserAgent(AGENTS),

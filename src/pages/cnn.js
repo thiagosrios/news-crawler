@@ -30,9 +30,8 @@ const self = {
      * callback para realizar a extração dos dados em cada página
      */
     getResults: async (search) => {
-        const { url } = self.config;
-        const urlBase = `${url}${search}`;
-        self.scrap = await scrapHelper.createBrowserAndSetPage(urlBase, self.config);
+        self.config.url = `${self.config.url}${search}`;
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0; 

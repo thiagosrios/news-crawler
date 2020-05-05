@@ -19,7 +19,8 @@ const self = {
             list: 'ul[class="noticia-resultado-busca-responsivo__news__list"] > li'
         },
         resultsPerPage: 10,
-        type: 'pagination'
+        type: 'pagination',
+        headless: true
     },
 
     /**
@@ -33,7 +34,7 @@ const self = {
      * @param {string} search Termo a ser buscado no site
      */
     getResults: async (search) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true });
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
@@ -41,11 +42,17 @@ const self = {
         
         scrapHelper.getResults(self.config)
             .subscribe(
-                results => {
-                    count += results.length;
-                    logHelper.createReportFiles(self.config.alias, results);
+                (next) => {
+                    if(next) {
+                        count += next.newResults.length;
+                        logHelper.createReportFiles(self.config.alias, next);
+                        // const results = next.newResults;
+                        // for (const result of results) {
+                        //     httpHelper.postRequest(result, '/news');                                                        
+                        // }
+                    }
                 }, 
-                error => { 
+                (error) => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },

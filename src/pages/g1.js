@@ -34,7 +34,7 @@ const self = {
      * @param {string} search Termo a ser buscado no site
      */
     getResults: async (search) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, self.config);
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config);
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults; 
         const start = new Date();

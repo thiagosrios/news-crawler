@@ -1,7 +1,7 @@
-import dateHelper from '../helpers/date';
-import httpHelper from '../helpers/http'; 
-import logHelper from '../helpers/log'; 
-import scrapHelper from '../helpers/scrap';
+import dateHelper from '../helpers/dateHelper';
+// import httpHelper from '../helpers/httpHelper'; 
+import logHelper from '../helpers/logHelper'; 
+import scrapHelper from '../helpers/scrapHelper';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -19,7 +19,8 @@ const self = {
             list: 'ul.results__list > li.widget.widget--card.widget--info'
         },
         resultsPerPage: 8,
-        type: 'pagination'
+        type: 'pagination',
+        headless: false
     },
 
     /**
@@ -33,7 +34,7 @@ const self = {
      * @param {string} search Termo a ser buscado no site
      */
     getResults: async (search) => {
-        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, { headless: true, site: self.config.site });
+        self.scrap = await scrapHelper.createBrowserAndSetPage(self.config.url, self.config);
         await self.scrap.typeSearch(search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults; 
         const start = new Date();
@@ -41,17 +42,17 @@ const self = {
         
         scrapHelper.getResults(self.config)
             .subscribe(
-                next => {
+                (next) => {
                     if(next) {
                         count += next.newResults.length;
                         logHelper.createReportFiles(self.config.alias, next);
-                        const results = next.newResults;
-                        for (const result of results) {
-                            httpHelper.postRequest(result, '/news');                                                        
-                        }
+                        // const results = next.newResults;
+                        // for (const result of results) {
+                        //     httpHelper.postRequest(result, '/news');                                                        
+                        // }
                     }
                 }, 
-                error => { 
+                (error) => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },

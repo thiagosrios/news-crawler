@@ -18,9 +18,6 @@ const HttpHelper = {
     
             return http.request(config, (res) => { 
                 res.setEncoding('utf8');
-                res.on('data', (chunk) => {
-                    console.log(chunk);
-                });
             });
             
         } catch (error) {

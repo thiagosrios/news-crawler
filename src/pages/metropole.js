@@ -1,6 +1,7 @@
-import dateHelper from '../helpers/date';
-import logHelper from '../helpers/log'; 
-import scrapHelper from '../helpers/scrap';
+import dateHelper from '../helpers/dateHelper';
+// import httpHelper from '../helpers/httpHelper'; 
+import logHelper from '../helpers/logHelper'; 
+import scrapHelper from '../helpers/scrapHelper';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 

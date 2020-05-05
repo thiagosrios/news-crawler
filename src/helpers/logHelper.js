@@ -1,5 +1,5 @@
-import dateHelper from './date'; 
-import fileHelper from './file'; 
+import dateHelper from './dateHelper'; 
+import fileHelper from './fileHelper'; 
 
 const logHelper = {    
     RESULT_DIR: 'tmp/results',

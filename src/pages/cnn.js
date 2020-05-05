@@ -1,7 +1,7 @@
-import dateHelper from '../helpers/date';
-import httpHelper from '../helpers/http'; 
-import logHelper from '../helpers/log'; 
-import scrapHelper from '../helpers/scrap';
+import dateHelper from '../helpers/dateHelper';
+// import httpHelper from '../helpers/httpHelper'; 
+import logHelper from '../helpers/logHelper'; 
+import scrapHelper from '../helpers/scrapHelper';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
@@ -10,7 +10,7 @@ import scrapHelper from '../helpers/scrap';
 const self = {
     scrap: null,
     config: {
-        site: 'Cnn Brasil',
+        site: 'CNN Brasil',
         alias: 'cnn',
         url: 'https://www.cnnbrasil.com.br/search?q=',
         selectors: {
@@ -20,7 +20,7 @@ const self = {
         },
         resultsPerPage: 10,
         type: 'pagination',
-        headless: true
+        headless: false
     },
 
     /**
@@ -39,17 +39,17 @@ const self = {
 
         scrapHelper.getResults(self.config)
             .subscribe(
-                next => {
+                (next) => {
                     if(next) {
                         count += next.newResults.length;
                         logHelper.createReportFiles(self.config.alias, next);
-                        const results = next.newResults;
-                        for (const result of results) {
-                            httpHelper.postRequest(result, '/news');                                                        
-                        }
+                        // const results = next.newResults;
+                        // for (const result of results) {
+                        //     httpHelper.postRequest(result, '/news');                                                        
+                        // }
                     }
                 }, 
-                error => { 
+                (error) => { 
                     scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },

@@ -1,5 +1,5 @@
 import assert from 'assert';
-import fileHelper from '../src/helpers/file';
+import fileHelper from '../src/helpers/fileHelper';
 
 describe('File Helper', () => {
 

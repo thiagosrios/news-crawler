@@ -127,7 +127,7 @@ const self = {
 
             return element;
         } catch (error) {
-            console.log(error);
+            self.closeBrowser();
             throw error;
         }
     },
@@ -143,13 +143,13 @@ const self = {
      */
     handleResults: async (listSelector, extractFunction, previousResults) => {
         try {
-            await self.page.waitFor(listSelector, { visible: true });
+            await self.page.waitFor(listSelector, { visible: true, waitLoad: true });
             let newResults = await self.parseResults(listSelector, extractFunction); 
             newResults = self.removeDuplicates(newResults, previousResults);
     
             return newResults;
         } catch (error) {
-            console.log(error);
+            self.closeBrowser();
             throw error; 
         }
     },
@@ -210,7 +210,7 @@ const self = {
                     results = [ ...results, ...newResults ];
                     subject.next({ alias, newResults }); 
                     
-                    if(newResults.length > 0) {
+                    if(newResults.length > 0 && results.length < 50) {
                         await self.loadNextResults(type, button);
                     } else {
                         existContent = false;
@@ -236,7 +236,10 @@ const self = {
     loadNextResults: async (type, buttonSelector) => {
         if(type === 'pagination') {
             const nextButton = await self.getSelector(buttonSelector)
-                .catch(error => console.log(error));
+                .catch(error => { 
+                    console.log(error);
+                    self.closeBrowser();
+                });
             if(nextButton) {
                 await self.page.$eval(buttonSelector, el => el.click());
             }

@@ -1,5 +1,5 @@
 import assert from 'assert';
-import dateHelper from '../src/helpers/date';
+import dateHelper from '../src/helpers/dateHelper';
 
 describe('Date Helper', () => {
 

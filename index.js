@@ -1,10 +1,9 @@
-(() => {
+(async () => {
     const search = 'covid';
-    const pages = [ 'g1' ]; 
-    // const start = new Date();
+    const pages = [ 'cnn', 'g1' ]; 
 
     for (const page of pages) {
         let script = require(`./src/pages/${page}`);
-        script.getResults(search);
+        await script.getResults(search);
     }
 })();

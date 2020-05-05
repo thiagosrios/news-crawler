@@ -1,14 +1,26 @@
 {
   "name": "web-scrap",
   "version": "1.0.0",
-  "description": "A simples web scrap application using node",
+  "description": "A simple web scrap application using node",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node -r esm src/index.js",
+    "lint": "eslint",
+    "postlint": "echo ✅ lint valid",
+    "test": "mocha"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "eslint": "^6.8.0",
+    "esm": "^3.2.25",
+    "moment": "^2.24.0",
     "puppeteer": "^2.1.1"
+  },
+  "devDependencies": {
+    "eslint-config-prettier": "^6.10.1",
+    "eslint-plugin-prettier": "^3.1.2",
+    "mocha": "^7.1.1",
+    "prettier": "^2.0.4"
   }
 }

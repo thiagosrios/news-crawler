@@ -1,41 +1,90 @@
-const puppeteer = require('puppeteer');
-const fs = require('fs'); 
+import { forkJoin } from 'rxjs';
+import logHelper from './src/helpers/logHelper'; 
+import scrapHelper from './src/helpers/scrapHelper';
 
-let scrape = async () => {
-    const browser = await puppeteer.launch({ headless: false });
-    const page = await browser.newPage();
-    page.setUserAgent("Chrome/73.0.3683.75 Safari/537.36");
-    await page.goto('https://www.extra.com.br/busca?q=cerveja'); 
-    
-    const result = await page.evaluate(() => {
-        const beers = [];
-        const nextButton = document.querySelector('li.neemu-pagination-next'); 
-        console.log(nextButton); 
+/**
+ * Inicializa captura através da criação de objeto do Browser do Puppeter, 
+ * direcionando para acesso à URL espeficada dentro da configuração do site. 
+ * Após o carregamento da página, o termo é pesquisado através do submissão no 
+ * input ou concatenado com a URL base. 
+ * 
+ * Em seguida, obtém informações da página através dos seletores e do método 
+ * de callback para realizar aextração dos dados em cada página, retornando
+ * resultado através do Observable
+ */
+(async () => {
+    const search = 'covid';
+    const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
+    const start = new Date();
+    const observablesArray = [];
+    const browser = await scrapHelper.createBrowser({ headless: true });
 
-        let items = document.querySelectorAll('div > div.nm-product-info'); 
-        items.forEach(beer => { 
-            const nameContainer = beer.querySelector('div > div.nm-product-name > a');
-            const name = nameContainer.getAttribute('title');
-            const url = nameContainer.getAttribute('alt');
-            const priceContainer = beer.querySelector('div > div.nm-offer > a > div.nm-price-container > span');
-            const price = priceContainer.firstChild.nodeValue.replace('R$', '').replace(',', '.').trim();
-            beers.push({ name, url, price });
-        });            
-        
-        return beers;
-    });
+    for (const siteName of sites) {
+        let target = require(`./src/pages/${siteName}`);
+        let config = setConfig(target, siteName, search);
+        let { alias, site } = config;
 
-    browser.close();
-    return result;
-};
+        let page = await scrapHelper.createAndConfigurePage(config, browser);
+        let observable = scrapHelper.getResults(page, config);
 
-scrape()
-    .then((value) => {
-        const timestamp = new Date().getTime();
-        fs.writeFileSync(`beers-${timestamp}.json`, JSON.stringify(value), err => {
-            if (err) throw err;
+        observable.subscribe({
+            next: (value) => {
+                if(value) {
+                    config.count += value.newResults.length;
+                    logHelper.createReportFiles(alias, value);
+                }
+            }, 
+            error: (err) => { 
+                logHelper.logError(err);
+                scrapHelper.closePage(browser, page);
+            },
+            complete: () => { 
+                logHelper.logElapsedTime(start, config.count, site);
+            }
         });
-    })
-    .catch(() => { 
-        return 'Erro ao consultar informações';
+        
+        observablesArray.push(observable); 
+    }
+    
+    handleObservables(observablesArray);
+})();
+
+/**
+ * Configura objeto config 
+ * 
+ * @param {Object} target Objeto do script/site 
+ * @param {string} siteName Nome do site
+ * @param {string} search Termo  ser buscado
+ * @returns {string} Objeto config
+ */
+function setConfig(target, siteName, search) {
+    let config = target.config; 
+    config.count = 0;
+    config.search = (siteName === "veja") ? 'coronavirus' : search; 
+    config.url = (config.inputSearch) ? config.url : `${config.url}${config.search}`;
+    config.extractFunction = target.extractResults;
+
+    return config;
+}
+
+/**
+ * Identifica eventos dos observables gerados a partir 
+ * da obtenção de resultados, tratando de forma geral  
+ * o encerramento e tratamento de erros para todas as 
+ * instâncias criadas
+ * 
+ * @param {Array} observablesArray Array de Observable para uso no forkJoin
+ */
+function handleObservables(observablesArray) {
+    const observables = forkJoin(observablesArray);
+    observables.subscribe({
+        error: (err) => {
+            logHelper.logError(err);
+            scrapHelper.closeBrowser();
+        },
+        complete: () => { 
+            console.log('Fim do processamento');
+            scrapHelper.closeBrowser();
+        }
     });
+}

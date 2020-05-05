@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer';
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
+const MAX_RESULTS = 30; 
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -14,12 +15,10 @@ const self = {
     page: null,
 
     /**
-     * Retorna nova instância do browser e cria page para acesso da url e inicialização do processo de scrap
+     * Retorna nova instância do Browser para inicialização do processo de scrap
      * 
-     * @param {object} config Objeto com configuração para criação do objeto browser, 
-     * contendo url, modo e site, além de outras propriedades usadas durante o processo
-     * 
-     * @returns {object} Retorna objeto com a instância do browser e page através da biblioteca puppeteer
+     * @param {Object} config Objeto com configuração para criação do objeto browser
+     * @returns {Object} Retorna objeto com a instância do Browser
      */
     createBrowser: async (config) => {
         try {
@@ -35,6 +34,14 @@ const self = {
         }
     },
 
+    /**
+     * Obtém nova instância e configura objeto Page, 
+     * adicionando busca de termo se houver input de busca
+     * 
+     * @param {Object} config Objeto de configuração do site 
+     * @param {Object} browser Instância do browser para vinculação da page
+     * @returns {Object} Objeto Page com novo contexto vinculado ao browser
+     */
     createAndConfigurePage: async (config, browser) => {
         const { url, site, search, selectors } = config;
         console.log(`${site}: Configurando página e indo para o site`); 
@@ -54,7 +61,11 @@ const self = {
     },
 
     /**
-     * Retorna instância de page a partir do contexto do browser 
+     * Cria página inicializando objeto Page com novo identificador de contexto, 
+     * vinculado ao contexto do Browser usado para carregamento das páginas
+     * 
+     * @param {Object} browser Objeto do Browser instanciado
+     * @returns {Object} Retorna objeto Page com novo contexto vinculado ao browser
      */
     newPageWithNewContext: async (browser) => {
         const { browserContextId } = await browser._connection.send('Target.createBrowserContext');
@@ -68,7 +79,7 @@ const self = {
     }, 
 
     /**
-     * Encerra instância do browser utilizado 
+     * Encerra instância do browser 
      */
     closeBrowser: async () => {
         console.log("Encerrando Browser");
@@ -78,7 +89,10 @@ const self = {
     }, 
 
     /**
-     * Encerra instância da página utilizada 
+     * Encerra instância de Page 
+     * 
+     * @param {Object} browser Objeto Browser vinculado à página
+     * @param {Object} page Objeto Page para encerramento
      */
     closePage: async (browser, page) => {
         try {
@@ -96,6 +110,7 @@ const self = {
      * Realiza busca do termo escrevendo o valor no input declarado pelo seletor, 
      * disparando o evento de busca no site através da ativação da tecla ENTER
      * 
+     * @param {Object} page Objeto Page para inclusão da busca
      * @param {string} search Termo a ser pesquisado
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
@@ -113,6 +128,8 @@ const self = {
 
     /**
      * Espera carregamento da página para navegação
+     * 
+     * @param {Object} page Objeto Page espera da navegação
      */
     waitPageRender: async (page) => {
         console.log("Esperando página ser carregada");
@@ -122,6 +139,7 @@ const self = {
     /**
      * Obtém total de resultados pesquisados
      * 
+     * @param {Object} page Objeto Page para busca do seletor
      * @param {string} selector String do seletor a ser buscado
      * @returns {Number} Quantidade de registros a ser manipulado no script
      */
@@ -141,6 +159,8 @@ const self = {
     /**
      * Executa rolagem da página para permitir a captura de mais informações 
      * através da função de scrollHeight 
+     * 
+     * @param {Object} page Instância de Page para realizar scroll na página 
      */
     scrollPage: async (page) => {
         console.log("Executando scrolldown na página");
@@ -155,8 +175,9 @@ const self = {
     /**
      * Retorna instância de element handle através do seletor informado
      * 
+     * @param {Object} page Objeto Page para busca do seletor
      * @param {string} selector Nome do seletor para identificação do elemento
-     * @returns {objeto} Retorna element handle da biblioteca puppeteer
+     * @returns {Object} Retorna element handle da biblioteca puppeteer
      */
     getSelector: async (page, selector, site) => {
         try {
@@ -174,8 +195,9 @@ const self = {
      * Espera seletor ser rendererizado na página e manipula lista para 
      * exclusão de duplicatadas
      * 
+     * @param {Object} page Objeto Page para busca dos seletores
      * @param {string} listSelector Nome do seletor para identificação da lista
-     * @param {object} extractFunction Nome do callback usado para extração de resultados
+     * @param {Object} extractFunction Nome do callback usado para extração de resultados
      * @param {Array} previousResults Lista de resultados anteriores para exclusão de duplicatas
      * @returns {Array} Nova lista com os resultados processados
      */
@@ -195,8 +217,9 @@ const self = {
      * Método usado em conjunto getResults, realizando a extração dos elementos da página
      * através do seletor e do método informado como callback através do parâmetro extractFunction 
      * 
+     * @param {Object} page Objeto Page para busca do seletor
      * @param {string} selector Nome do seletor para listagem dos elementos
-     * @param {object} extractFunction Callback usado para fazer a extração dos elementos
+     * @param {Object} extractFunction Callback usado para fazer a extração dos elementos
      * @returns {Array} Lista de registros extraídos
      */
     parseResults: async (page, selector, extractFunction) => {
@@ -229,7 +252,8 @@ const self = {
      * Obtém resultados extraídos e identificados na página, retornando um array
      * com os objetos estruturados com as informações
      * 
-     * @param {object} config Objeto contendo a configuração para leitura da página
+     * @param {Object} page Instância de page para busca e carregamento de resultados
+     * @param {Object} config Objeto contendo a configuração para leitura da página
      * @returns {Observable} Retorna observable para consumo de resultados das extracões
      */
     getResults: (page, config) => {
@@ -243,14 +267,18 @@ const self = {
 
             return Observable.create(async subject => {
                 do {
-                    let newResults = await self.handleResults(page, list, extractFunction, results);
+                    let newResults = await self
+                        .handleResults(page, list, extractFunction, results)
+                        .catch(error => subject.error(error));
+                        
                     results = [ ...results, ...newResults ];
                     console.log(`${site}: Total de ${results.length} resultados`); 
                     subject.next({ alias, newResults }); 
                     
-                    if(newResults.length > 0 && results.length < 30) {
+                    if(newResults.length > 0 && results.length < MAX_RESULTS) {
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
-                        await self.loadNextResults(page, type, button, site);
+                        await self.loadNextResults(page, type, button, site)
+                            .catch(error => subject.error(error));
                     } else {
                         existContent = false;
                         subject.complete();
@@ -267,15 +295,13 @@ const self = {
     /**
      * Método auxiliar para carregamento de novos resultados, seja por paginação ou scroll
      * 
+     * @param {Object} page Instância de page para busca e carregamento de resultados
      * @param {string} type Tipo navegação da página para carregamento de resultados
      * @param {string} buttonSelector Nome do seletor do botão para click
      */
     loadNextResults: async (page, type, buttonSelector, site) => {
         if(type === 'pagination') {
-            const nextButton = await self.getSelector(page, buttonSelector, site)
-                .catch(error => { 
-                    console.log(error);
-                });
+            const nextButton = await self.getSelector(page, buttonSelector, site);
             if(nextButton) {
                 await page.$eval(buttonSelector, el => el.click());
             }

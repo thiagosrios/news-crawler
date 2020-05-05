@@ -8,7 +8,6 @@ import scrapHelper from '../helpers/scrapHelper';
  * página através do uso da biblioteca puppeter
  */
 const self = {
-    scrap: null,
     config: {
         site: 'CNN Brasil',
         alias: 'cnn',
@@ -20,6 +19,7 @@ const self = {
         },
         resultsPerPage: 10,
         type: 'pagination',
+        inputSearch: false,
         headless: true
     },
 

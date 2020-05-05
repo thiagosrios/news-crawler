@@ -95,7 +95,7 @@ const self = {
      * @param {string} search Termo a ser pesquisado
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
-    typeSearch: async (page, search, inputSelector) => {
+    inputSearch: async (page, search, inputSelector) => {
         try {
             console.log("Realizando busca na página");
             await page.waitFor(inputSelector);

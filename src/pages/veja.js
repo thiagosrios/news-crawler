@@ -20,7 +20,8 @@ const self = {
         },
         resultsPerPage: 5,
         type: 'pagination',
-        headless: false
+        inputSearch: false,
+        headless: true
     },
 
     /**

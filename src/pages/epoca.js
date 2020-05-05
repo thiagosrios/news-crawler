@@ -20,7 +20,8 @@ const self = {
         },
         resultsPerPage: 10,
         type: 'pagination',
-        headless: false
+        inputSearch: true,
+        headless: true
     },
 
     /**
@@ -32,7 +33,7 @@ const self = {
     getResults: async (search) => {
         const browser = await scrapHelper.createBrowser(self.config);
         const page = await scrapHelper.createAndConfigurePage(self.config, browser);
-        await scrapHelper.typeSearch(page, search, self.config.selectors.searchInput);
+        await scrapHelper.inputSearch(page, search, self.config.selectors.searchInput);
         self.config.extractFunction = self.extractResults;
         const start = new Date();
         let count = 0;

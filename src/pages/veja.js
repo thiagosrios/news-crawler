@@ -1,18 +1,14 @@
 import dateHelper from '../helpers/dateHelper';
-// import httpHelper from '../helpers/httpHelper'; 
-import logHelper from '../helpers/logHelper'; 
-import scrapHelper from '../helpers/scrapHelper';
 
 /**
  * Realiza leitura das páginas web e captura elementos da 
  * página através do uso da biblioteca puppeter
  */
 const self = {
-    scrap: null,
     config: {
         site: 'Veja',
         alias: 'veja',
-        url: 'https://veja.abril.com.br/noticias-sobre/coronavirus/',
+        url: 'https://veja.abril.com.br/noticias-sobre/',
         selectors: {
             searchInput: '#search',
             button: '#infinite-handle > span > button',
@@ -22,39 +18,6 @@ const self = {
         type: 'pagination',
         inputSearch: false,
         headless: true
-    },
-
-    /**
-     * Inicializa captura através da criação de objeto do Puppeter, 
-     * direcionando para acesso à URL espeficada. Em seguida, obtém 
-     * informações da página através dos seletores e do método de
-     * callback para realizar a extração dos dados em cada página
-     */
-    getResults: async () => {
-        const browser = await scrapHelper.createBrowser(self.config);
-        const page = await scrapHelper.createAndConfigurePage(self.config, browser);
-        self.config.extractFunction = self.extractResults;
-        const start = new Date();
-        let count = 0;
-        
-        return scrapHelper.getResults(page, self.config)
-            .subscribe(
-                (next) => {
-                    if(next) {
-                        count += next.newResults.length;
-                        logHelper.createReportFiles(self.config.alias, next);
-                    }
-                }, 
-                (error) => { 
-                    scrapHelper.closePage(browser, page);
-                    logHelper.logError(error)
-                },
-                () => { 
-                    scrapHelper.closePage(browser, page);
-                    logHelper.logElapsedTime(start, count, self.config.site);
-                    return false;
-                }
-            );
     },
 
     /**

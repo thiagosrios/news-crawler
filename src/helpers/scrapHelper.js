@@ -23,9 +23,9 @@ const self = {
      */
     createBrowser: async (config) => {
         try {
-            const { site } = config;
-            console.log(`${site}: Criando Browser`);
-            const configuration = config ? config : { headless: true }; 
+            console.log(`Criando Browser`);
+            const { headless } = config;
+            const configuration = config ? config : { headless }; 
             self.browser = self.browser === null ? await puppeteer.launch(configuration) : self.browser;
 
             return self.browser;
@@ -36,7 +36,7 @@ const self = {
     },
 
     createAndConfigurePage: async (config, browser) => {
-        const { url, site } = config;
+        const { url, site, search, selectors } = config;
         console.log(`${site}: Configurando página e indo para o site`); 
         
         const page = await self.newPageWithNewContext(browser); 
@@ -45,6 +45,10 @@ const self = {
             page.setUserAgent(AGENTS),
             page.goto(url, IDLE)
         ]);
+
+        if(config.inputSearch !== 'undefined' && config.inputSearch) {
+            await scrapHelper.inputSearch(page, search, selectors.searchInput);
+        }
 
         return page;
     },

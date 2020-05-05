@@ -23,13 +23,13 @@ const self = {
      */
     createBrowserAndSetPage: async (config) => {
         try {
-            console.log("Criando Browser");
+            console.log(`${site}:Criando Browser`);
             const { url, site } = config;
             const configuration = config ? config : { headless: true }; 
             self.browser = self.browser === null ? await puppeteer.launch(configuration) : self.browser;
-            self.page = await self.browser.newPage(); 
+            self.page = await self.newPageWithNewContext(self.browser); 
     
-            console.log(`Configurando página e indo para o site ${site}`); 
+            console.log(`${site}: Configurando página e indo para o site`); 
             await Promise.all([
                 self.page.setViewport({ width: 1360, height: 1080 }),
                 self.page.setUserAgent(AGENTS),
@@ -40,6 +40,45 @@ const self = {
         } catch (error) {
             self.closeBrowser();
             throw error;
+        }
+    },
+
+    /**
+     * Retorna instância de page a partir do contexto do browser 
+     */
+    newPageWithNewContext: async (browser) => {
+        const { browserContextId } = await browser._connection.send('Target.createBrowserContext');
+        const { targetId } = await browser._connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
+        const targetInfo = { targetId }
+        const client = await browser._connection.createSession(targetInfo);
+        const page = await browser.newPage({ context: 'another-context' }, client, browser._ignoreHTTPSErrors, browser._screenshotTaskQueue);
+        page.browserContextId = browserContextId;
+
+        return page;
+    }, 
+
+    /**
+     * Encerra instância do browser utilizado 
+     */
+    closeBrowser: async () => {
+        console.log("Encerrando Browser");
+        if(self.browser !== null) {
+            await self.browser.close(); 
+        }
+    }, 
+
+    /**
+     * Encerra instância da página utilizada 
+     */
+    closePage: async (browser, page) => {
+        try {
+            if (page.browserContextId !== 'undefined') {
+                const context = { browserContextId: page.browserContextId }
+                await browser._connection.send('Target.disposeBrowserContext', context);
+            } 
+            await page.close();
+        } catch (error) {
+            throw new Error(error);
         }
     },
 
@@ -58,20 +97,11 @@ const self = {
             await self.page.keyboard.press('Enter');
             await self.waitPageRender();
         } catch (error) {
-            self.closeBrowser();
-            throw error;
+            // self.closeBrowser();
+            // self.closePage(self.browser, self.page);
+            throw new Error(error);
         }
-    }, 
-
-    /**
-     * Encerra instância do browser utilizado 
-     */
-    closeBrowser: async () => {
-        console.log("Encerrando Browser");
-        if(self.browser !== null) {
-            await self.browser.close(); 
-        }
-    }, 
+    },
 
     /**
      * Adiciona espera para página ser totalmente carregada
@@ -128,8 +158,9 @@ const self = {
 
             return element;
         } catch (error) {
-            self.closeBrowser();
-            throw error;
+            // self.closeBrowser();
+            // self.closePage(self.browser, self.page);
+            throw new Error(error);
         }
     },
 
@@ -150,8 +181,9 @@ const self = {
     
             return newResults;
         } catch (error) {
-            self.closeBrowser();
-            throw error; 
+            // self.closeBrowser();
+            // self.closePage(self.browser, self.page);
+            throw new Error(error);
         }
     },
 
@@ -216,15 +248,17 @@ const self = {
                     } else {
                         existContent = false;
                         subject.complete();
-                        self.closeBrowser();
+                        // self.closePage(self.browser, self.page);
+                        // self.closeBrowser();
                         break; 
                     }
     
                 } while(existContent);             
             });
         } catch (error) {
-            self.closeBrowser();
-            throw error; 
+            // self.closeBrowser();
+            // self.closePage(self.browser, self.page);
+            throw new Error(error); 
         }
     }, 
 
@@ -239,7 +273,8 @@ const self = {
             const nextButton = await self.getSelector(buttonSelector)
                 .catch(error => { 
                     console.log(error);
-                    self.closeBrowser();
+                    // self.closePage(self.browser, self.page);
+                    // self.closeBrowser();
                 });
             if(nextButton) {
                 await self.page.$eval(buttonSelector, el => el.click());

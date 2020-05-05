@@ -1,6 +1,6 @@
 (async () => {
     const search = 'covid';
-    const pages = [ 'veja' ]; 
+    const pages = [ 'cnn' ]; 
 
     for (const page of pages) {
         let script = require(`./src/pages/${page}`);

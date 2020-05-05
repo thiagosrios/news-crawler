@@ -53,10 +53,13 @@ const self = {
                     }
                 }, 
                 (error) => { 
-                    scrapHelper.closeBrowser();
+                    // scrapHelper.closeBrowser();
                     logHelper.logError(error)
                 },
-                () => logHelper.logElapsedTime(start, count, self.config.site)
+                () => { 
+                    // scrapHelper.closeBrowser();
+                    logHelper.logElapsedTime(start, count, self.config.site) 
+                }
             );
     },
 

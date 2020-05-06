@@ -271,12 +271,12 @@ const self = {
                         .handleResults(page, list, extractFunction, results)
                         .catch(error => subject.error(error));
                         
-                    results = [ ...results, ...newResults ];
-                    console.log(`${site}: Total de ${results.length} resultados`); 
                     subject.next({ alias, newResults }); 
                     
-                    if(newResults.length > 0 && results.length < MAX_RESULTS) {
+                    if(newResults && newResults.length > 0 && results.length < MAX_RESULTS) {
+                        results = [ ...results, ...newResults ];
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
+                        console.log(`${site}: Total de ${results.length} resultados`); 
                         await self.loadNextResults(page, type, button, site)
                             .catch(error => subject.error(error));
                     } else {

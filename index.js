@@ -1,4 +1,5 @@
 import { forkJoin } from 'rxjs';
+import httpHelper from './src/helpers/httpHelper';
 import logHelper from './src/helpers/logHelper'; 
 import scrapHelper from './src/helpers/scrapHelper';
 
@@ -32,6 +33,7 @@ import scrapHelper from './src/helpers/scrapHelper';
                 if(value) {
                     config.count += value.newResults.length;
                     logHelper.createReportFiles(alias, value);
+                    httpHelper.sendResults(value.newResults, '/news');
                 }
             }, 
             error: (err) => { 
@@ -83,7 +85,6 @@ function handleObservables(observablesArray) {
             scrapHelper.closeBrowser();
         },
         complete: () => { 
-            console.log('Fim do processamento');
             scrapHelper.closeBrowser();
         }
     });

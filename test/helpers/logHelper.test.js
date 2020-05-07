@@ -1,6 +1,6 @@
 import assert from 'assert';
-import fileHelper from '../src/helpers/fileHelper';
-import logHelper from '../src/helpers/logHelper';
+import fileHelper from '../../src/helpers/fileHelper';
+import logHelper from '../../src/helpers/logHelper';
 
 const getErrorException = () => {
     const exception = new TypeError();

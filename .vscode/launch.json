@@ -27,11 +27,12 @@
             "name": "Tests",
             "program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
             "args": [
-                "-r", 
+                "-r",
                 "esm",
                 "--timeout",
                 "999999",
                 "--colors",
+                "--recursive", 
                 "${workspaceFolder}/test/"
             ],
             "internalConsoleOptions": "openOnSessionStart",

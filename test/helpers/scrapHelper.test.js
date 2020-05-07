@@ -1,5 +1,5 @@
 import assert from 'assert';
-import scrapHelper from '../src/helpers/scrapHelper';
+import scrapHelper from '../../src/helpers/scrapHelper';
 
 describe('Scrap Helper', () => {
     

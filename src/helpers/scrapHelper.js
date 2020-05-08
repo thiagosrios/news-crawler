@@ -35,6 +35,28 @@ const self = {
     },
 
     /**
+     * Cria página inicializando objeto Page com novo identificador de contexto, 
+     * vinculado ao contexto do Browser usado para carregamento das páginas
+     * 
+     * @param {Object} browser Objeto do Browser instanciado
+     * @returns {Object} Retorna objeto Page com novo contexto vinculado ao browser
+     */
+    newPageWithNewContext: async (browser) => {
+        try {
+            const { browserContextId } = await browser._connection.send('Target.createBrowserContext');
+            const { targetId } = await browser._connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
+            const targetInfo = { targetId }
+            const client = await browser._connection.createSession(targetInfo);
+            const page = await browser.newPage({ context: 'another-context' }, client, browser._ignoreHTTPSErrors, browser._screenshotTaskQueue);
+            page.browserContextId = browserContextId;
+    
+            return page;
+        } catch (error) {
+            throw new Error('Erro ao criar instância de página em novo contexto');
+        }
+    }, 
+
+    /**
      * Obtém nova instância e configura objeto Page, 
      * adicionando busca de termo se houver input de busca
      * 
@@ -43,48 +65,40 @@ const self = {
      * @returns {Object} Objeto Page com novo contexto vinculado ao browser
      */
     createAndConfigurePage: async (config, browser) => {
-        const { url, site, search, selectors } = config;
-        console.log(`${site}: Configurando página e indo para o site`); 
-        
-        const page = await self.newPageWithNewContext(browser); 
-        await Promise.all([
-            page.setViewport({ width: 1360, height: 1080 }),
-            page.setUserAgent(AGENTS),
-            page.goto(url, IDLE)
-        ]);
-
-        if(config.inputSearch !== 'undefined' && config.inputSearch) {
-            await scrapHelper.inputSearch(page, search, selectors.searchInput);
+        try {
+            const { url, site, search, selectors } = config;
+            console.log(`${site}: Configurando página e indo para o site`); 
+            
+            const page = await self.newPageWithNewContext(browser); 
+            await Promise.all([
+                page.setViewport({ width: 1360, height: 1080 }),
+                page.setUserAgent(AGENTS),
+                page.goto(url, IDLE)
+            ]);
+    
+            if(config.inputSearch !== 'undefined' && config.inputSearch) {
+                await scrapHelper.inputSearch(page, search, selectors.searchInput);
+            }
+    
+            return page;
+        } catch (error) {
+            self.closeBrowser();
+            throw new Error(`Erro ao criar página a partir de instância do browser`);
         }
-
-        return page;
     },
-
-    /**
-     * Cria página inicializando objeto Page com novo identificador de contexto, 
-     * vinculado ao contexto do Browser usado para carregamento das páginas
-     * 
-     * @param {Object} browser Objeto do Browser instanciado
-     * @returns {Object} Retorna objeto Page com novo contexto vinculado ao browser
-     */
-    newPageWithNewContext: async (browser) => {
-        const { browserContextId } = await browser._connection.send('Target.createBrowserContext');
-        const { targetId } = await browser._connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
-        const targetInfo = { targetId }
-        const client = await browser._connection.createSession(targetInfo);
-        const page = await browser.newPage({ context: 'another-context' }, client, browser._ignoreHTTPSErrors, browser._screenshotTaskQueue);
-        page.browserContextId = browserContextId;
-
-        return page;
-    }, 
 
     /**
      * Encerra instância do browser 
      */
     closeBrowser: async () => {
-        console.log("Encerrando Browser");
-        if(self.browser !== null) {
-            await self.browser.close(); 
+        try {
+            console.log("Encerrando Browser");
+            if(self.browser !== null && self.browser.isConnected()) {
+                await self.browser.close(); 
+                self.browser = null;
+            }
+        } catch (error) {
+            throw new Error(error.message);
         }
     }, 
 
@@ -182,7 +196,7 @@ const self = {
     getSelector: async (page, selector, site) => {
         try {
             console.log(`${site}: Buscando seletor '${selector}'`);
-            await page.waitFor(selector);
+            // await page.waitFor(selector);
             const element = await page.$$(selector);
 
             return element;

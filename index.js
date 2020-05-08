@@ -18,7 +18,7 @@ import scrapHelper from './src/helpers/scrapHelper';
     const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
     const start = new Date();
     const observablesArray = [];
-    const browser = await scrapHelper.createBrowser({ headless: true });
+    let browser = await scrapHelper.createBrowser({ headless: true });
 
     for (const siteName of sites) {
         let target = require(`./src/pages/${siteName}`);
@@ -39,6 +39,7 @@ import scrapHelper from './src/helpers/scrapHelper';
             error: (err) => { 
                 logHelper.logError(err);
                 scrapHelper.closePage(browser, page);
+                page = null;
             },
             complete: () => { 
                 logHelper.logElapsedTime(start, config.count, site);

@@ -1,7 +1,7 @@
+import crawlerHelper from './src/helpers/crawlerHelper';
 import { forkJoin } from 'rxjs';
 import httpHelper from './src/helpers/httpHelper';
 import logHelper from './src/helpers/logHelper'; 
-import scrapHelper from './src/helpers/scrapHelper';
 
 /**
  * Inicializa captura através da criação de objeto do Browser do Puppeter, 
@@ -18,15 +18,15 @@ import scrapHelper from './src/helpers/scrapHelper';
     const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
     const start = new Date();
     const observablesArray = [];
-    let browser = await scrapHelper.createBrowser({ headless: true });
+    let browser = await crawlerHelper.createBrowser({ headless: true });
 
     for (const siteName of sites) {
         let target = require(`./src/pages/${siteName}`);
         let config = setConfig(target, siteName, search);
         let { alias, site } = config;
 
-        let page = await scrapHelper.createAndConfigurePage(config, browser);
-        let observable = scrapHelper.getResults(page, config);
+        let page = await crawlerHelper.createAndConfigurePage(config, browser);
+        let observable = crawlerHelper.getResults(page, config);
 
         observable.subscribe({
             next: (value) => {
@@ -38,7 +38,7 @@ import scrapHelper from './src/helpers/scrapHelper';
             }, 
             error: (err) => { 
                 logHelper.logError(err);
-                scrapHelper.closePage(browser, page);
+                crawlerHelper.closePage(browser, page);
                 page = null;
             },
             complete: () => { 
@@ -83,10 +83,10 @@ function handleObservables(observablesArray) {
     observables.subscribe({
         error: (err) => {
             logHelper.logError(err);
-            scrapHelper.closeBrowser();
+            crawlerHelper.closeBrowser();
         },
         complete: () => { 
-            scrapHelper.closeBrowser();
+            crawlerHelper.closeBrowser();
         }
     });
 }

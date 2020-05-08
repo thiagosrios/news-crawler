@@ -77,7 +77,7 @@ const self = {
             ]);
     
             if(config.inputSearch !== 'undefined' && config.inputSearch) {
-                await scrapHelper.inputSearch(page, search, selectors.searchInput);
+                await crawlerHelper.inputSearch(page, search, selectors.searchInput);
             }
     
             return page;
@@ -327,5 +327,5 @@ const self = {
     }
 }
 
-const scrapHelper = self; 
-export default scrapHelper;
+const crawlerHelper = self; 
+export default crawlerHelper;

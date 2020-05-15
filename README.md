@@ -1,4 +1,4 @@
-## Scrap News Crawler
+## News Crawler
 
 Repositório para processamento e captura de notícias em sites, através do uso da biblioteca Puppeteer. Esse projeto é usado em conjunto com o Scrap News API, de forma a disponibilizar e registrar os dados capturados do site.
 
@@ -20,5 +20,5 @@ $ npm install
 Após baixar as depências, execute o seguinte comando para iniciar a captura dos sites: 
 
 ```bash
-$ node -r esm index.js
+$ npm start
 ```

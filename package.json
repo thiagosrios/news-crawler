@@ -1,8 +1,12 @@
 {
-  "name": "web-scrap",
+  "name": "news-crawler",
   "version": "1.0.0",
-  "description": "A simple web scrap application using node",
+  "description": "Crawler para extração de notícias",
   "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thiagosrios/news-crawler"
+  },
   "scripts": {
     "start": "node -r esm index.js",
     "lint": "eslint",

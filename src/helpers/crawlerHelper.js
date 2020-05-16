@@ -1,6 +1,7 @@
 import { Observable } from "rxjs"; 
 import puppeteer from 'puppeteer';
 
+const defaultLaunchConfig = { args: ['--no-sandbox', '--disable-setuid-sandbox'] }; 
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
@@ -23,9 +24,14 @@ const self = {
     createBrowser: async (config) => {
         try {
             console.log(`Criando Browser`);
-            const { headless } = config;
-            const configuration = config ? config : { headless }; 
-            self.browser = self.browser === null ? await puppeteer.launch(configuration) : self.browser;
+            let configuration = defaultLaunchConfig;
+            if(config) {
+                const { headless } = config;
+                configuration.headless = headless;
+            } 
+            
+            self.browser = self.browser === null ? 
+                await puppeteer.launch(configuration) : self.browser;
 
             return self.browser;
         } catch (error) {

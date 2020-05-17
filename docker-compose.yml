@@ -8,4 +8,10 @@ services:
     image: crawler
     container_name: crawler
     restart: unless-stopped
+    volumes:
+      - .:/home/crawler/app
+      - node_modules:/home/node/crawler/node_modules
     command: npm run start
+
+volumes:
+  node_modules:

@@ -2,7 +2,7 @@ import http from 'http';
 
 const host = 'localhost';
 const headers = { 'Content-Type': 'application/json' };
-const port = 3000;
+const port = 3001;
 
 const HttpHelper = {
 

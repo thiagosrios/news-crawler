@@ -17,7 +17,7 @@ $ npm install
 
 ### Executar
 
-Após baixar as depências, execute o seguinte comando para iniciar a captura dos sites: 
+Após baixar as depências, execute o seguinte comando para iniciar a aplicação: 
 
 ```bash
 $ npm start

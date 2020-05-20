@@ -1,4 +1,4 @@
-import HttpHelper from '../helpers/httpHelper';
+import axios from 'axios';
 
 const ApiService = {
 
@@ -6,9 +6,16 @@ const ApiService = {
      * Testa funcionamento da API para envio de resultados
      */
     testApiWorking: async () => {
-        const home = await HttpHelper.getRequest('/');
-        console.log(home);
-        return home;
+        let working = false;
+        await axios.get('http://localhost:3000/')
+            .then(response => { 
+                if(response && response.data) {
+                    working = true;
+                } 
+            })
+            .catch(error => console.log(error));
+
+        return working;
     },
 
     /**
@@ -17,9 +24,10 @@ const ApiService = {
      * @param {object} results Lista de resultados obtidas pelos Observables da extração
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
-    sendResults: (results, path = '/news') => {
+    sendResults: (results) => {
+        const url = `http://localhost:3000/news`;
         for (const result of results) {
-            HttpHelper.postRequest(result, path);                                                        
+            axios.post(url, result);                                                        
         }
     }
 }

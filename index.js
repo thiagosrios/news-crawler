@@ -14,6 +14,8 @@ import logHelper from './src/helpers/logHelper';
  * resultado através do Observable
  */
 (async () => {
+    await ApiService.testApiWorking();
+
     const search = 'covid';
     const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
     const start = new Date();
@@ -33,7 +35,7 @@ import logHelper from './src/helpers/logHelper';
                 if(value) {
                     config.count += value.newResults.length;
                     logHelper.createReportFiles(alias, value);
-                    ApiService.sendResults(value.newResults, '/news');
+                    ApiService.sendResults(value.newResults);
                 }
             }, 
             error: (err) => { 

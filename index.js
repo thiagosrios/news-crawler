@@ -1,6 +1,6 @@
+import ApiService from './src/services/api.service';
 import crawlerHelper from './src/helpers/crawlerHelper';
 import { forkJoin } from 'rxjs';
-import httpHelper from './src/helpers/httpHelper';
 import logHelper from './src/helpers/logHelper'; 
 
 /**
@@ -33,7 +33,7 @@ import logHelper from './src/helpers/logHelper';
                 if(value) {
                     config.count += value.newResults.length;
                     logHelper.createReportFiles(alias, value);
-                    httpHelper.sendResults(value.newResults, '/news');
+                    ApiService.sendResults(value.newResults, '/news');
                 }
             }, 
             error: (err) => { 

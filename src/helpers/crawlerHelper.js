@@ -1,11 +1,11 @@
 import { Observable } from "rxjs"; 
 import puppeteer from 'puppeteer';
 
-const defaultLaunchConfig = { args: ['--no-sandbox', '--disable-setuid-sandbox'] }; 
+const defaultLaunchConfig = { args: [ '--no-sandbox', '--disable-setuid-sandbox' ] }; 
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
-const MAX_RESULTS = 30; 
+// const MAX_RESULTS = 100; 
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -30,8 +30,8 @@ const self = {
                 configuration.headless = headless;
             } 
             
-            self.browser = self.browser === null ? 
-                await puppeteer.launch(configuration) : self.browser;
+            self.browser = self.browser === null 
+                ? await puppeteer.launch(configuration) : self.browser;
 
             return self.browser;
         } catch (error) {
@@ -293,7 +293,7 @@ const self = {
                         
                     subject.next({ alias, newResults }); 
                     
-                    if(newResults && newResults.length > 0 && results.length < MAX_RESULTS) {
+                    if(newResults && newResults.length > 0) {
                         results = [ ...results, ...newResults ];
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
                         console.log(`${site}: Total de ${results.length} resultados`); 

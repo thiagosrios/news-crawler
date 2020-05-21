@@ -1,13 +1,31 @@
 import axios from 'axios';
+import config from '../configuration/config'; 
+
+const { API_HOST, API_PORT, API_NEWS_ACTION } = config; 
 
 const ApiService = {
 
+    /**
+     * Retorna url de base para consumo da API
+     * 
+     * @param {string} path Action de alvo na API
+     * @returns {string} Url de destino
+     */
+    getUrlBase: (path = null) => {
+        let url = `http://${API_HOST}:${API_PORT}/`;
+        if(path !== null) {
+            url += path;
+        } 
+
+        return url;
+    },
+    
     /**
      * Testa funcionamento da API para envio de resultados
      */
     testApiWorking: async () => {
         let working = false;
-        await axios.get('http://localhost:3000/')
+        await axios.get(ApiService.getUrlBase())
             .then(response => { 
                 if(response && response.data) {
                     working = true;
@@ -25,7 +43,7 @@ const ApiService = {
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
     sendResults: (results) => {
-        const url = `http://localhost:3000/news`;
+        const url = ApiService.getUrlBase(API_NEWS_ACTION);
         for (const result of results) {
             axios.post(url, result);                                                        
         }

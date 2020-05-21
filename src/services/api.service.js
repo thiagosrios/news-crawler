@@ -1,3 +1,4 @@
+import LogHelper from '../helpers/logHelper';
 import axios from 'axios';
 import config from '../configuration/config'; 
 
@@ -23,7 +24,7 @@ const ApiService = {
     /**
      * Testa funcionamento da API para envio de resultados
      */
-    testApiWorking: async () => {
+    verifyAPIStatus: async () => {
         let working = false;
         await axios.get(ApiService.getUrlBase())
             .then(response => { 
@@ -31,7 +32,10 @@ const ApiService = {
                     working = true;
                 } 
             })
-            .catch(error => console.log(error));
+            .catch((error) => {
+                LogHelper.logError(error);
+                throw new Error("API não está executando");
+            });
 
         return working;
     },

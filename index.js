@@ -1,3 +1,4 @@
+/* eslint-disable no-process-exit */
 import ApiService from './src/services/api.service';
 import crawlerHelper from './src/helpers/crawlerHelper';
 import { forkJoin } from 'rxjs';
@@ -14,8 +15,8 @@ import logHelper from './src/helpers/logHelper';
  * resultado através do Observable
  */
 (async () => {
-    await ApiService.testApiWorking();
-
+    await ApiService.verifyAPIStatus();
+    
     const search = 'covid';
     const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
     const start = new Date();

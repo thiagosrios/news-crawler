@@ -1,4 +1,3 @@
-import LogHelper from '../helpers/logHelper';
 import axios from 'axios';
 import config from '../configuration/config'; 
 
@@ -24,20 +23,13 @@ const ApiService = {
     /**
      * Testa funcionamento da API para envio de resultados
      */
-    verifyAPIStatus: async () => {
-        let working = false;
-        await axios.get(ApiService.getUrlBase())
-            .then(response => { 
-                if(response && response.data) {
-                    working = true;
-                } 
-            })
-            .catch((error) => {
-                LogHelper.logError(error);
+    verifyAPIStatus: () => {
+        
+        return axios.get(ApiService.getUrlBase())
+            .then(() => console.log("API funcionando"))
+            .catch(() => {
                 throw new Error("API não está executando");
             });
-
-        return working;
     },
 
     /**
@@ -49,7 +41,10 @@ const ApiService = {
     sendResults: (results) => {
         const url = ApiService.getUrlBase(API_NEWS_ACTION);
         for (const result of results) {
-            axios.post(url, result);                                                        
+            axios.post(url, result)
+                .catch(() => {
+                    throw new Error("Erro ao enviar notícia")
+                });                                                        
         }
     }
 }

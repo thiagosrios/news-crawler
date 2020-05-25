@@ -1,35 +1,84 @@
 import axios from 'axios';
 import config from '../configuration/config'; 
 
-const { API_HOST, API_PORT, API_NEWS_ACTION } = config; 
+/**
+ * Importação das variáveis de ambiente
+ */
+const { 
+    API_HOST, 
+    API_PORT, 
+    API_NEWS_ACTION, 
+    API_USERNAME,
+    API_PASSWORD
+} = config; 
 
+/**
+ * Configura URL de base para acesso à API
+ */
+const API_URL = `http://${API_HOST}:${API_PORT}`;
+
+/**
+ * Classe de serviço para integração com a API do Crawler
+ */
 const ApiService = {
+    
+    /**
+     * Configração de URLs usadas na integração com a API
+     */
+    API_URL,
+    API_URL_NEWS: `${API_URL}/${API_NEWS_ACTION}`,
+    API_URL_AUTH: `${API_URL}/auth`,
 
     /**
-     * Retorna url de base para consumo da API
-     * 
-     * @param {string} path Action de alvo na API
-     * @returns {string} Url de destino
+     * Token de acesso disponibilizado pelo service
      */
-    getUrlBase: (path = null) => {
-        let url = `http://${API_HOST}:${API_PORT}/`;
-        if(path !== null) {
-            url += path;
-        } 
-
-        return url;
-    },
+    TOKEN: null,
     
     /**
      * Testa funcionamento da API para envio de resultados
      */
     verifyAPIStatus: () => {
-        
-        return axios.get(ApiService.getUrlBase())
+        return axios.get(ApiService.API_URL)
             .then(() => console.log("API funcionando"))
             .catch(() => {
                 throw new Error("API não está executando");
             });
+    },
+
+    /**
+     * Obtém token de acesso para realizar requisições na API
+     * 
+     * @returns {string} Token de acesso para requisições na API
+     */
+    getAccessToken: async () => {
+        if(!ApiService.token) {
+            const authData = { email: API_USERNAME, password: API_PASSWORD };
+            await axios.post(ApiService.API_URL_AUTH, authData)
+                .then((success) => { 
+                    if(success.data) {
+                        const data = success.data;
+                        ApiService.TOKEN = data.accessToken;    
+                    }
+                })
+                .catch(error => {
+                    throw new Error(`Erro de autenticação na API ${error.message}`);
+                });
+        }
+
+        return ApiService.TOKEN;
+    },
+
+    /**
+     * Retorna header de autorização para autenticar requisições na API
+     * 
+     * @param {string} token Token obtido na requisição de autenticação
+     * @returns {object} Objeto contendo headers para requisições na API  
+     */
+    setAuthorizationHeader: (token) => {
+        return { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json;charset=UTF-8',
+        };         
     },
 
     /**
@@ -39,11 +88,14 @@ const ApiService = {
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
     sendResults: (results) => {
-        const url = ApiService.getUrlBase(API_NEWS_ACTION);
+        const token = ApiService.TOKEN;
+        const headers = ApiService.setAuthorizationHeader(token);
+        const config = { headers }; 
+
         for (const result of results) {
-            axios.post(url, result)
-                .catch(() => {
-                    throw new Error("Erro ao enviar notícia")
+            axios.post(ApiService.API_URL_NEWS, result, config)
+                .catch(error => {
+                    throw new Error(`Erro ao enviar notícia: ${error.message}`);
                 });                                                        
         }
     }

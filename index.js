@@ -19,7 +19,7 @@ import logHelper from './src/helpers/logHelper';
             logHelper.logError(error);
             throw new Error(error);
         });
-    
+        
     const search = 'covid';
     const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
     const start = new Date();

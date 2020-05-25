@@ -87,13 +87,14 @@ const ApiService = {
      * @param {object} results Lista de resultados obtidas pelos Observables da extração
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
-    sendResults: (results) => {
-        const token = ApiService.TOKEN;
+    sendResults: async (results) => {
+        const token = ApiService.TOKEN ? ApiService.TOKEN : await ApiService.getAccessToken();
         const headers = ApiService.setAuthorizationHeader(token);
         const config = { headers }; 
 
         for (const result of results) {
             axios.post(ApiService.API_URL_NEWS, result, config)
+                .then((success) => console.log(success.message))
                 .catch(error => {
                     throw new Error(`Erro ao enviar notícia: ${error.message}`);
                 });                                                        

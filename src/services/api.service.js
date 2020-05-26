@@ -109,7 +109,8 @@ const ApiService = {
     findLatestResults: async (site) => {        
         try {
             const config = await ApiService.setAuthorizationHeaderConfig();
-            const success = await axios.get(`${API_URL}/latest/${site}`, config);
+            const url = `${API_URL}/news/latest/${site}`;
+            const success = await axios.get(url, config);
             return success.data;
         } catch (error) {
             throw new Error(error);

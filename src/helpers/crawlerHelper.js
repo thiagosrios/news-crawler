@@ -5,7 +5,6 @@ const defaultLaunchConfig = { args: [ '--no-sandbox', '--disable-setuid-sandbox'
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
-// const MAX_RESULTS = 100; 
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -202,7 +201,6 @@ const self = {
     getSelector: async (page, selector, site) => {
         try {
             console.log(`${site}: Buscando seletor '${selector}'`);
-            // await page.waitFor(selector);
             const element = await page.$$(selector);
 
             return element;
@@ -225,7 +223,7 @@ const self = {
         try {
             await page.waitFor(listSelector, { visible: true, waitLoad: true });
             let newResults = await self.parseResults(page, listSelector, extractFunction); 
-            newResults = self.removeDuplicates(newResults, previousResults);
+            newResults = self.compareResults(newResults, previousResults);
     
             return newResults;
         } catch (error) {
@@ -256,16 +254,33 @@ const self = {
      * @param {object} lastResults Array com últimos registrados processados
      * @returns {object} Array de registros filtrados
      */
-    removeDuplicates: (newResults, lastResults) => {
+    compareResults: (newResults, lastResults) => {
         let results = []; 
         
-        if(newResults !== null && lastResults !== null) {
+        if(newResults !== null && lastResults !== null && lastResults !== 'undefined') {
             results = newResults.filter(item => !lastResults.some(other => item.title === other.title));
         } else {
             results = newResults;
         }
 
         return results; 
+    },
+
+    /**
+     * Compara listas de resultados para determinar se os resultados foram 
+     * previamente processados, interrompendo o ciclo do Observable
+     * 
+     * @param {object} newResults  Array de resultados recentes para tratamento 
+     * @param {object} lastResults Array com últimos registrados enviados para a API
+     * @returns {boolen} Valor indicativo para interrupção do processamento e extração 
+     */
+    findEqualResults: (newResults, lastResults) => {
+        let results = [];         
+        if(newResults !== null && lastResults !== null && lastResults !== 'undefined') {
+            results = newResults.filter(item => lastResults.some(other => item.title === other.title));
+        }
+
+        return results.length > 0; 
     },
 
     /**
@@ -282,8 +297,8 @@ const self = {
             let existContent = true; 
 
             // Cria variáveis usadas no loop a partir do objeto config
+            const { alias, type, extractFunction, site, lastResults } = config;
             const { button, list } = config.selectors;
-            const { alias, type, extractFunction, site } = config;
 
             return Observable.create(async subject => {
                 do {
@@ -292,13 +307,15 @@ const self = {
                         .catch(error => subject.error(error));
                         
                     subject.next({ alias, newResults }); 
-                    
-                    if(newResults && newResults.length > 0) {
+                    let existentResults = self.findEqualResults(newResults, lastResults); 
+
+                    if(!existentResults && newResults && newResults.length > 0) {
                         results = [ ...results, ...newResults ];
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
                         console.log(`${site}: Total de ${results.length} resultados`); 
                         await self.loadNextResults(page, type, button, site)
                             .catch(error => subject.error(error));
+                            
                     } else {
                         existContent = false;
                         subject.complete();

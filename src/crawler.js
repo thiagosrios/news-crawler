@@ -24,9 +24,9 @@ const Crawler = {
 
         for (const script of scripts) {
             let { siteName, target } = script;
-            let config = Crawler.setConfig(target, siteName, search);
+            let config = await Crawler.setConfig(target, siteName, search);
             let { alias, site } = config;
-    
+            
             let page = await crawlerHelper.createAndConfigurePage(config, browser);
             let observable = crawlerHelper.getResults(page, config);
     
@@ -44,6 +44,8 @@ const Crawler = {
             
             observablesArray.push(observable); 
         }
+
+        Crawler.handleObservables(observablesArray);
     },
 
     /**
@@ -78,12 +80,17 @@ const Crawler = {
      * @param {string} search Termo  ser buscado
      * @returns {string} Objeto config
      */
-    setConfig: (target, siteName, search) => {
+    setConfig: async (target, siteName, search) => {
         let config = target.config; 
         config.count = 0;
         config.search = (siteName === "veja") ? 'coronavirus' : search; 
         config.url = (config.inputSearch) ? config.url : `${config.url}${config.search}`;
         config.extractFunction = target.extractResults;
+        config.lastResults = await ApiService
+            .findLatestResults(config.site)
+            .catch(error => {
+                logHelper.logError(error);    
+            });
 
         return config;
     },

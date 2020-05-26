@@ -28,17 +28,18 @@ const self = {
      */
     extractResults: async (elements) => {
         const results = [];
+        const { site, alias } = self.config;
         
         if(elements.length) {
             for(let item of elements) {
                 const linkSelector = 'a.noticia-resultado-busca-responsivo__news__item__content';
                 let title = await item.$eval(linkSelector, node => node.getAttribute('title'));
                 let url = await item.$eval(linkSelector, node => node.getAttribute('href'));
-                let dataInfo = await item.$eval('time.noticia-resultado-busca-responsivo__news__item__date', node => node.innerText.trim());
+                let publish = await item.$eval('time.noticia-resultado-busca-responsivo__news__item__date', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
-                    const data = dateHelper.parseData(dataInfo);
-                    results.push({ title, url, site: self.config.site, date: data.timestamp });            
+                    const data = dateHelper.parseData(publish);
+                    results.push({ title, url, date: data.timestamp, publish, site, alias });            
                 }
             }
         }

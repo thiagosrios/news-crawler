@@ -52,7 +52,7 @@ const ApiService = {
      */
     getAccessToken: async () => {
         if(!ApiService.token) {
-            const authData = { email: API_USERNAME, password: API_PASSWORD };
+            const authData = { username: API_USERNAME, password: API_PASSWORD };
             await axios.post(ApiService.API_URL_AUTH, authData)
                 .then((success) => { 
                     if(success.data) {

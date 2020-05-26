@@ -275,8 +275,11 @@ const self = {
      * @returns {boolen} Valor indicativo para interrupção do processamento e extração 
      */
     findEqualResults: (newResults, lastResults) => {
-        let results = [];         
-        if(newResults !== null && lastResults !== null && lastResults !== 'undefined') {
+        let results = []; 
+        
+        if(!newResults || !lastResults) {
+            return false; 
+        } else if (newResults.length && lastResults.length) {
             results = newResults.filter(item => lastResults.some(other => item.title === other.title));
         }
 

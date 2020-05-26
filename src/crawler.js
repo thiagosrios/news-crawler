@@ -35,7 +35,7 @@ const Crawler = {
                     if(value) {
                         config.count += value.newResults.length;
                         logHelper.createReportFiles(alias, value);
-                        ApiService.sendResults(value.newResults);
+                        Crawler.handleResults(value.newResults)
                     }
                 }, 
                 error: Crawler.handleError,
@@ -62,6 +62,20 @@ const Crawler = {
         }
 
         return scripts;
+    },
+
+    /**
+     * Adiciona termo pesquisado aos objetos do array
+     * e envia para inclusão na API
+     * 
+     * @param {array} results Array de resultados obtidos na extração
+     * @param {string} search Termo pesquisado
+     */
+    handleResults: (results, search) => {
+        results.forEach(result => {
+            result.subject = search;
+        });
+        ApiService.sendResults(results);
     },
 
     /**

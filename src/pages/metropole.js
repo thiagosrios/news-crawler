@@ -28,17 +28,18 @@ const self = {
      */
     extractResults: async (elements) => {
         const results = [];
-
+        const { site, alias } = self.config;
+        
         if(elements.length) {
             for(let item of elements) {
                 let title = await item.$eval('figure > figcaption > h2', node => node.innerText.trim());
                 let type = await item.$eval('figure > figcaption > span > b', node => node.innerText.trim());
                 let url = await item.$eval('figure > figcaption > h2 > a', node => node.getAttribute('href'));
-                let dataInfo = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
+                let publish = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
                 
                 if(title !== "" && type === 'NOTICIA') {
-                    const data = dateHelper.parseData(dataInfo);
-                    results.push({ title, url, site: self.config.site, date: data.timestamp });            
+                    const data = dateHelper.parseData(publish);  
+                    results.push({ title, url, date: data.timestamp, publish, site, alias });          
                 }
             }
         }

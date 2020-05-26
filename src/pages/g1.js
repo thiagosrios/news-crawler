@@ -28,16 +28,17 @@ const self = {
      */
     extractResults: async (elements) => {
         const results = [];
-
+        const { site, alias } = self.config;
+        
         if(elements.length) {
             for(let item of elements) {
                 let url = await item.$eval('a', a => a.getAttribute('href').replace("//g1", "g1"));
                 let title = await item.$eval('div.widget--info__title.product-color', a => a.innerText.trim());
-                let dataInfo = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
+                let publish = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
                 
-                if(title !== null && dataInfo !== null) {
-                    const data = dateHelper.parseData(dataInfo);
-                    results.push({ title, url, site: self.config.site, date: data.timestamp });            
+                if(title !== null && publish !== null) {
+                    const data = dateHelper.parseData(publish);  
+                    results.push({ title, url, date: data.timestamp, publish, site, alias });         
                 }
             }
         }

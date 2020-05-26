@@ -16,8 +16,7 @@ const self = {
         },
         resultsPerPage: 20,
         type: 'scroll',
-        inputSearch: true,
-        headless: true
+        inputSearch: true
     },
 
     /**

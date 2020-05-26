@@ -40,7 +40,7 @@ const Crawler = {
                         Crawler.handleResults(value.newResults, search, alias)
                     }
                 }, 
-                error: (error) => Crawler.handleError(error, browser, page),
+                error: (error) => logHelper.logError(error),
                 complete: () => logHelper.logElapsedTime(start, config.count, site)
             });
             
@@ -57,7 +57,7 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja', 'bbc' ];
+        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
@@ -81,15 +81,6 @@ const Crawler = {
         ApiService.sendResults(results)
             .then(() => logHelper.createReportFiles(alias, results))
             .catch(() => logHelper.createReportFiles(alias, results, true));
-    },
-
-    /**
-     * Método para tratamento de erros da captura
-     */
-    handleError: (error, browser, page) => {
-        console.log(browser, page);
-        logHelper.logError(error);
-        // crawlerHelper.closePage(browser, page);
     },
 
     /**

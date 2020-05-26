@@ -25,8 +25,7 @@ const self = {
             console.log(`Criando Browser`);
             let configuration = defaultLaunchConfig;
             if(config) {
-                const { headless } = config;
-                configuration.headless = headless;
+                configuration.headless = config.headless;
             } 
             
             self.browser = self.browser === null 
@@ -201,7 +200,8 @@ const self = {
     getSelector: async (page, selector, site) => {
         try {
             console.log(`${site}: Buscando seletor '${selector}'`);
-            const element = await page.$$(selector);
+            await page.waitForSelector(selector);
+            const element = await page.$(selector);
 
             return element;
         } catch (error) {
@@ -221,7 +221,7 @@ const self = {
      */
     handleResults: async (page, listSelector, extractFunction, previousResults) => {
         try {
-            await page.waitForSelector(listSelector, { visible: true, waitLoad: true });
+            await page.waitForSelector(listSelector);
             let newResults = await self.parseResults(page, listSelector, extractFunction); 
             newResults = self.compareResults(newResults, previousResults);
     
@@ -312,7 +312,7 @@ const self = {
                     subject.next({ alias, newResults }); 
                     let existentResults = self.findEqualResults(newResults, lastResults); 
 
-                    if(!existentResults && newResults && newResults.length > 0) {
+                    if(!existentResults && newResults && newResults.length > 0 && results.length < 100) {
                         results = [ ...results, ...newResults ];
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
                         console.log(`${site}: Total de ${results.length} resultados`); 

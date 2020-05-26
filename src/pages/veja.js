@@ -17,7 +17,7 @@ const self = {
         resultsPerPage: 5,
         type: 'pagination',
         inputSearch: false,
-        headless: true
+        headless: false
     },
 
     /**

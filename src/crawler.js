@@ -34,11 +34,10 @@ const Crawler = {
                 next: (value) => {
                     if(value) {
                         config.count += value.newResults.length;
-                        logHelper.createReportFiles(alias, value);
-                        Crawler.handleResults(value.newResults)
+                        Crawler.handleResults(value.newResults, search, alias)
                     }
                 }, 
-                error: Crawler.handleError,
+                error: (error) => Crawler.handleError(error, browser, page),
                 complete: () => logHelper.logElapsedTime(start, config.count, site)
             });
             
@@ -71,11 +70,14 @@ const Crawler = {
      * @param {array} results Array de resultados obtidos na extração
      * @param {string} search Termo pesquisado
      */
-    handleResults: (results, search) => {
+    handleResults: (results, search, alias) => {
         results.forEach(result => {
             result.subject = search;
         });
-        ApiService.sendResults(results);
+        
+        ApiService.sendResults(results)
+            .then(() => logHelper.createReportFiles(alias, results))
+            .catch(() => logHelper.createReportFiles(alias, results, true));
     },
 
     /**
@@ -101,7 +103,7 @@ const Crawler = {
         config.url = (config.inputSearch) ? config.url : `${config.url}${config.search}`;
         config.extractFunction = target.extractResults;
         config.lastResults = await ApiService
-            .findLatestResults(config.site)
+            .findLatestResults(config.alias)
             .catch(error => {
                 logHelper.logError(error);    
             });

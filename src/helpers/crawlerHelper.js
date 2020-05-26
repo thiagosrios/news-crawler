@@ -221,7 +221,7 @@ const self = {
      */
     handleResults: async (page, listSelector, extractFunction, previousResults) => {
         try {
-            await page.waitFor(listSelector, { visible: true, waitLoad: true });
+            await page.waitForSelector(listSelector, { visible: true, waitLoad: true });
             let newResults = await self.parseResults(page, listSelector, extractFunction); 
             newResults = self.compareResults(newResults, previousResults);
     

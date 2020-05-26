@@ -14,8 +14,11 @@ const Crawler = {
      * Em seguida, obtém informações da página através dos seletores e do método 
      * de callback para realizar aextração dos dados em cada página, retornando
      * resultado através do Observable
+     * 
+     * @param {string} search Termo ser buscado
+     * @param {boolean} fullSearch Flag para busca completa nos sites
      */
-    initialize: async (search) => {
+    initialize: async (search, fullSearch = null) => {
 
         const scripts = Crawler.getScripts();
         const start = new Date();
@@ -24,7 +27,7 @@ const Crawler = {
 
         for (const script of scripts) {
             let { siteName, target } = script;
-            let config = await Crawler.setConfig(target, siteName, search);
+            let config = await Crawler.setConfig(target, siteName, search, fullSearch);
             let { alias, site } = config;
             
             let page = await crawlerHelper.createAndConfigurePage(config, browser);
@@ -54,7 +57,7 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'bbc', 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja' ];
+        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'veja', 'bbc' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
@@ -84,8 +87,9 @@ const Crawler = {
      * Método para tratamento de erros da captura
      */
     handleError: (error, browser, page) => {
+        console.log(browser, page);
         logHelper.logError(error);
-        crawlerHelper.closePage(browser, page);
+        // crawlerHelper.closePage(browser, page);
     },
 
     /**
@@ -93,20 +97,23 @@ const Crawler = {
      * 
      * @param {Object} target Objeto do script/site 
      * @param {string} siteName Nome do site
-     * @param {string} search Termo  ser buscado
+     * @param {string} search Termo ser buscado
+     * @param {boolean} fullSearch Flag para busca completa nos sites
      * @returns {string} Objeto config
      */
-    setConfig: async (target, siteName, search) => {
+    setConfig: async (target, siteName, search, fullSearch) => {
         let config = target.config; 
         config.count = 0;
         config.search = (siteName === "veja") ? 'coronavirus' : search; 
         config.url = (config.inputSearch) ? config.url : `${config.url}${config.search}`;
         config.extractFunction = target.extractResults;
-        config.lastResults = await ApiService
-            .findLatestResults(config.alias)
-            .catch(error => {
-                logHelper.logError(error);    
-            });
+        if(!fullSearch) {
+            config.lastResults = await ApiService
+                .findLatestResults(config.alias)
+                .catch(error => {
+                    logHelper.logError(error);    
+                });
+        }
 
         return config;
     },

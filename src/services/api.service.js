@@ -74,11 +74,14 @@ const ApiService = {
      * @param {string} token Token obtido na requisição de autenticação
      * @returns {object} Objeto contendo headers para requisições na API  
      */
-    setAuthorizationHeader: (token) => {
-        return { 
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json;charset=UTF-8',
-        };         
+    setAuthorizationHeaderConfig: async () => {
+        const token = await ApiService.getAccessToken();
+        return {
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json;charset=UTF-8',
+            }
+        }  
     },
 
     /**
@@ -88,16 +91,28 @@ const ApiService = {
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
     sendResults: async (results) => {
-        const token = ApiService.TOKEN ? ApiService.TOKEN : await ApiService.getAccessToken();
-        const headers = ApiService.setAuthorizationHeader(token);
-        const config = { headers }; 
+        try {
+            const config = await ApiService.setAuthorizationHeaderConfig();
+            for (const result of results) {
+                axios.post(ApiService.API_URL_NEWS, result, config);                                                        
+            }
+        } catch (error) {
+            throw new Error(`Erro ao enviar notícia: ${error.message}`);
+        }      
+    },
 
-        for (const result of results) {
-            axios.post(ApiService.API_URL_NEWS, result, config)
-                .then((success) => console.log(success.message))
-                .catch(error => {
-                    throw new Error(`Erro ao enviar notícia: ${error.message}`);
-                });                                                        
+    /**
+     * Encontra últimos resultados cadastrados por um site
+     * 
+     * @param {string} site Nome/alias do site para busca
+     */
+    findLatestResults: async (site) => {        
+        try {
+            const config = await ApiService.setAuthorizationHeaderConfig();
+            const success = await axios.get(`${API_URL}/latest/${site}`, config);
+            return success.data;
+        } catch (error) {
+            throw new Error(error);
         }
     }
 }

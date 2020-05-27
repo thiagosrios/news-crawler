@@ -16,8 +16,7 @@ const self = {
         },
         resultsPerPage: 10,
         type: 'pagination',
-        inputSearch: false,
-        headless: true
+        inputSearch: false
     },
 
     /**
@@ -28,17 +27,18 @@ const self = {
      */
     extractResults: async (elements) => {
         const results = [];
-        
+        const { site, alias } = self.config; 
+
         if(elements.length) {
             for(let item of elements) {
                 let title = await item.$eval('a > span.search-item__title', node => node.innerText.trim());
                 let url = await item.$eval('a', node => node.getAttribute('href'));
-                let dataInfo = await item.$eval('a > span.search-item__created-at', node => node.innerText.trim());
+                let publish = await item.$eval('a > span.search-item__created-at', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
-                    const date = dateHelper.parseData(dataInfo);
+                    const date = dateHelper.parseData(publish);
                     url = `https://www.cnnbrasil.com.br/${url}`;
-                    results.push({ title, url, site: self.config.site, date });            
+                    results.push({ title, url, date, publish, site, alias });              
                 }
             }
         }

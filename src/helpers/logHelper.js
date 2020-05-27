@@ -3,6 +3,7 @@ import fileHelper from './fileHelper';
 
 const logHelper = {    
     RESULT_DIR: 'tmp/results',
+    FAILED_DIR: 'tmp/failed',
     LOG_DIR: 'tmp/logs',
 
     /**
@@ -12,12 +13,14 @@ const logHelper = {
      *  
      * @param {string} filename Nome do arquivo a ser criado (formato json)
      * @param {object} content Conteúdo que deve ser escrito no arquivo
+     * @param {boolean} failed Flag para marcar tentativa de envio com falha, armazenando em outra pasta
      */
-    createReportFiles: (filename, content) => {
+    createReportFiles: (filename, content, failed = null) => {
         if(filename !== null && content !== null) {
             const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
             const data = JSON.stringify(content, null, 4); 
-            fileHelper.writeToFile(logHelper.RESULT_DIR, fullpath, data);
+            const dir = failed ? logHelper.FAILED_DIR : logHelper.RESULT_DIR;
+            fileHelper.writeToFile(dir, fullpath, data);
         }
     },
 

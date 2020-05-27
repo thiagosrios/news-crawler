@@ -16,8 +16,7 @@ const self = {
         },
         resultsPerPage: 5,
         type: 'pagination',
-        inputSearch: false,
-        headless: true
+        inputSearch: false
     },
 
     /**
@@ -28,16 +27,17 @@ const self = {
      */
     extractResults: async (elements) => {
         const results = [];
+        const { site, alias } = self.config;
         
         if(elements.length) {
             for(let item of elements) {
                 let title = await item.$eval('div > a > h2.title', node => node.innerText.trim());
                 let url = await item.$eval('div > a', node => node.getAttribute('href'));
-                // let dataInfo = await item.$eval('div > div > span', node => node.innerText.trim());
+                let publish = await item.$eval('div > div > span', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
-                    // const data = date.parseData(dataInfo);
-                    results.push({ title, url, site: self.config.site, date: dateHelper.getTimestamp() });            
+                    results.push({ title, url, site: self.config.site, date: dateHelper.getTimestamp() });
+                    results.push({ title, url, date: dateHelper.getTimestamp(), publish, site, alias });            
                 }
             }
         }

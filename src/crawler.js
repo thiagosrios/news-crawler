@@ -40,7 +40,10 @@ const Crawler = {
                         Crawler.handleResults(value.newResults, search, alias)
                     }
                 }, 
-                error: (error) => logHelper.logError(error),
+                error: (error) => { 
+                    logHelper.logError(error);
+                    crawlerHelper.closePage(browser, page);
+                },
                 complete: () => logHelper.logElapsedTime(start, config.count, site)
             });
             
@@ -57,7 +60,8 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
+        // 'bbc', 'veja'
+        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
@@ -122,12 +126,12 @@ const Crawler = {
         observables.subscribe({
             error: (err) => {
                 logHelper.logError(err);
-                crawlerHelper.closeBrowser();
             },
             complete: () => { 
                 crawlerHelper.closeBrowser();
             }
         });
+
     }
 };
 

@@ -1,7 +1,13 @@
 import { Observable } from "rxjs"; 
 import puppeteer from 'puppeteer';
 
-const defaultLaunchConfig = { args: [ '--no-sandbox', '--disable-setuid-sandbox' ] }; 
+const defaultLaunchConfig = { 
+    args: [ 
+        '--no-sandbox', 
+        '--disable-setuid-sandbox', 
+        '--disable-dev-shm-usage' 
+    ] 
+}; 
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
 const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
@@ -114,7 +120,7 @@ const self = {
      */
     closePage: async (browser, page) => {
         try {
-            if (page.browserContextId !== 'undefined') {
+            if (page.browserContextId !== 'undefined' && browser.isConnected()) {
                 const context = { browserContextId: page.browserContextId }
                 await browser._connection.send('Target.disposeBrowserContext', context);
             } 
@@ -199,9 +205,12 @@ const self = {
      */
     getSelector: async (page, selector, site) => {
         try {
-            console.log(`${site}: Buscando seletor '${selector}'`);
-            await page.waitForSelector(selector);
-            const element = await page.$(selector);
+            let element = null;
+            if(!page._isClosed) {
+                console.log(`${site}: Buscando seletor '${selector}'`);
+                await page.waitForSelector(selector);
+                element = await page.$(selector);
+            }
 
             return element;
         } catch (error) {
@@ -221,10 +230,13 @@ const self = {
      */
     handleResults: async (page, listSelector, extractFunction, previousResults) => {
         try {
-            await page.waitForSelector(listSelector);
-            let newResults = await self.parseResults(page, listSelector, extractFunction); 
-            newResults = self.compareResults(newResults, previousResults);
-    
+            let newResults = null;
+            if(page !== null) {
+                await page.waitForSelector(listSelector);
+                newResults = await self.parseResults(page, listSelector, extractFunction); 
+                newResults = self.compareResults(newResults, previousResults);
+            } 
+
             return newResults;
         } catch (error) {
             throw new Error(error);
@@ -304,6 +316,7 @@ const self = {
             const { button, list } = config.selectors;
 
             return Observable.create(async subject => {
+                
                 do {
                     let newResults = await self
                         .handleResults(page, list, extractFunction, results)
@@ -311,22 +324,23 @@ const self = {
                         
                     subject.next({ alias, newResults }); 
                     let existentResults = self.findEqualResults(newResults, lastResults); 
-
-                    if(!existentResults && newResults && newResults.length > 0 && results.length < 100) {
+                    
+                    if(!existentResults && newResults && newResults.length > 0) {
                         results = [ ...results, ...newResults ];
                         console.log(`${site}: ${newResults.length} registros extraídos`); 
                         console.log(`${site}: Total de ${results.length} resultados`); 
                         await self.loadNextResults(page, type, button, site)
-                            .catch(error => subject.error(error));
-                            
+                            .catch(error => subject.error(error));                            
                     } else {
                         existContent = false;
                         subject.complete();
                         break; 
                     }
     
-                } while(existContent);             
+                } while(existContent);
+
             });
+
         } catch (error) {
             throw new Error(error); 
         }

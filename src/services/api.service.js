@@ -90,15 +90,16 @@ const ApiService = {
      * @param {object} results Lista de resultados obtidas pelos Observables da extração
      * @param {string} path Nome da action usada para inclusão de dados na API 
      */
-    sendResults: async (results) => {
-        try {
-            const config = await ApiService.setAuthorizationHeaderConfig();
-            for (const result of results) {
-                axios.post(ApiService.API_URL_NEWS, result, config);                                                        
-            }
-        } catch (error) {
-            throw new Error(`Erro ao enviar notícia: ${error.message}`);
-        }      
+    sendResults: async (results) => {        
+        const config = await ApiService.setAuthorizationHeaderConfig();
+        for (const result of results) {
+            axios.post(ApiService.API_URL_NEWS, result, config)
+                .catch(error => { 
+                    const message = error.response.data.message;
+                    console.log(`Erro ao enviar notícia: ${message}`);
+                    return message;
+                });                                                        
+        }
     },
 
     /**

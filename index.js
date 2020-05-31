@@ -14,5 +14,5 @@ import logHelper from './src/helpers/logHelper';
         });
         
     const search = 'covid';
-    Crawler.initialize(search, true); 
+    Crawler.initialize(search, false); 
 })();

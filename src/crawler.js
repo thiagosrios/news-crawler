@@ -40,10 +40,7 @@ const Crawler = {
                         Crawler.handleResults(value.newResults, search, alias)
                     }
                 }, 
-                error: (error) => { 
-                    logHelper.logError(error);
-                    crawlerHelper.closePage(browser, page);
-                },
+                error: Crawler.handleError,
                 complete: () => logHelper.logElapsedTime(start, config.count, site)
             });
             
@@ -60,14 +57,29 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        // 'bbc', 'veja'
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole' ];
+        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }
 
         return scripts;
+    },
+
+    /**
+     * Tratamento de erros do observable
+     * 
+     * @param {object} error Objeto retornado pelo observable
+     * @param {object} browser Objeto Browser usado na captura
+     * @param {objeto} page Objeto da página/tab usada para carregamento do site 
+     */
+    handleError: (error, browser, page) => {
+        logHelper.logError(error);
+        crawlerHelper.closePage(browser, page)
+            .catch(error => {
+                console.log(error);
+                logHelper.logError(error) 
+            });
     },
 
     /**
@@ -83,8 +95,7 @@ const Crawler = {
         });
         
         ApiService.sendResults(results)
-            .then(() => logHelper.createReportFiles(alias, results))
-            .catch(() => logHelper.createReportFiles(alias, results, true));
+            .then(() => logHelper.createReportFiles(alias, results));
     },
 
     /**

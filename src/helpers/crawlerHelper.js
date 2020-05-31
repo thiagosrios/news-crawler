@@ -119,15 +119,11 @@ const self = {
      * @param {Object} page Objeto Page para encerramento
      */
     closePage: async (browser, page) => {
-        try {
-            if (page.browserContextId !== 'undefined' && browser.isConnected()) {
-                const context = { browserContextId: page.browserContextId }
-                await browser._connection.send('Target.disposeBrowserContext', context);
-            } 
+        if (page && browser && page.browserContextId !== 'undefined' && browser.isConnected()) {
+            const context = { browserContextId: page.browserContextId }
+            await browser._connection.send('Target.disposeBrowserContext', context);
             await page.close();
-        } catch (error) {
-            throw new Error(error);
-        }
+        } 
     },
 
     /**

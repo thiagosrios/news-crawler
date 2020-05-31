@@ -20,10 +20,10 @@ const Crawler = {
      */
     initialize: async (search, fullSearch = null) => {
 
-        const scripts = Crawler.getScripts();
         const start = new Date();
+        const scripts = Crawler.getScripts();
         const observablesArray = [];
-        let browser = await CrawlerHelper.createBrowser({ headless: true });
+        let browser = await CrawlerHelper.createBrowser({ headless: false });
 
         for (const script of scripts) {
             let { siteName, target } = script;
@@ -86,7 +86,7 @@ const Crawler = {
     handleResults: (results, search, config) => {
         let { alias, site } = config;
         config.count += results.length;
-        console.log(`${site}: ${results.length} registros extraídos`);
+        console.log(`${site}: ${config.count} registros extraídos`);
                     
         results.forEach(result => {
             result.subject = search;
@@ -140,7 +140,6 @@ const Crawler = {
                 CrawlerHelper.closeBrowser();
             }
         });
-
     }
 };
 

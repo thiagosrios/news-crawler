@@ -205,14 +205,13 @@ const self = {
      * @param {string} selector Nome do seletor para identificação do elemento
      * @returns {Object} Retorna element handle da biblioteca puppeteer
      */
-    getSelector: async (page, selector, site) => {
+    getSelector: async (page, selector) => {
         let element = null;
         if(!page._isClosed) {
-            console.log(`${site}: Buscando seletor`);
-            await page.waitForSelector(selector, { timeout: 40000 });
-            
+            console.log("Buscando seletor");
+            await page.waitForSelector(selector, { timeout: 120000 });
             element = await page.$(selector)
-                .catch(error => console.log(error));
+                .catch(() => self.closePage(self.browser, page));
         }
 
         return element;
@@ -312,7 +311,7 @@ const self = {
             let existContent = true; 
 
             // Cria variáveis usadas no loop a partir do objeto config
-            const { type, extractFunction, site, lastResults } = config;
+            const { type, extractFunction, lastResults } = config;
             const { button, list } = config.selectors;
 
             return Observable.create(async subject => {
@@ -328,7 +327,7 @@ const self = {
 
                     if(!duplicatedResults && newResultsToProcess) {
                         results = [ ...results, ...newResults ];
-                        await self.loadNextResults(page, type, button, site)
+                        await self.loadNextResults(page, type, button)
                             .catch(error => subject.error(error));                            
                     } else {
                         existContent = false;
@@ -352,9 +351,9 @@ const self = {
      * @param {string} type Tipo navegação da página para carregamento de resultados
      * @param {string} buttonSelector Nome do seletor do botão para click
      */
-    loadNextResults: async (page, type, buttonSelector, site) => {
+    loadNextResults: async (page, type, buttonSelector) => {
         if(type === 'pagination') {
-            const nextButton = await self.getSelector(page, buttonSelector, site);
+            const nextButton = await self.getSelector(page, buttonSelector);
             if(nextButton) {
                 await page.$eval(buttonSelector, el => el.click());
             }

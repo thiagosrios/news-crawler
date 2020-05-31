@@ -200,18 +200,16 @@ const self = {
      * @returns {Object} Retorna element handle da biblioteca puppeteer
      */
     getSelector: async (page, selector, site) => {
-        try {
-            let element = null;
-            if(!page._isClosed) {
-                console.log(`${site}: Buscando seletor '${selector}'`);
-                await page.waitForSelector(selector, { timeout: 40000 });
-                element = await page.$(selector);
-            }
-
-            return element;
-        } catch (error) {
-            throw new Error(error);
+        let element = null;
+        if(!page._isClosed) {
+            console.log(`${site}: Buscando seletor '${selector}'`);
+            await page.waitForSelector(selector, { timeout: 40000 });
+            
+            element = await page.$(selector)
+                .catch(error => console.log(error));
         }
+
+        return element;
     },
 
     /**
@@ -329,12 +327,12 @@ const self = {
                             .catch(error => subject.error(error));                            
                     } else {
                         existContent = false;
-                        subject.complete();
-                        break; 
+                        break;
                     }
-    
+                    
                 } while(existContent);
-
+                
+                subject.complete();
             });
 
         } catch (error) {

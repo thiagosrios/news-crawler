@@ -96,8 +96,7 @@ const ApiService = {
             axios.post(ApiService.API_URL_NEWS, result, config)
                 .catch(error => { 
                     const message = error.response.data.message;
-                    console.log(`Erro ao enviar notícia: ${message}`);
-                    return message;
+                    console.log(message);
                 });                                                        
         }
     },

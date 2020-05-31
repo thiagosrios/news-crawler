@@ -10,7 +10,9 @@ import logHelper from './src/helpers/logHelper';
     await ApiService.verifyAPIStatus()
         .catch(error => {
             logHelper.logError(error);
-            throw new Error(error);
+            console.log(error);
+            // eslint-disable-next-line no-undef
+            process.exit();
         });
         
     const search = 'covid';

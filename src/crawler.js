@@ -35,13 +35,13 @@ const Crawler = {
     
             observable.subscribe({
                 next: (value) => {
-                    if(value) {
-                        config.count += value.newResults.length;
-                        Crawler.handleResults(value.newResults, search, alias)
-                    }
+                    config.count += value.newResults.length;
+                    Crawler.handleResults(value.newResults, search, alias)                    
                 }, 
                 error: Crawler.handleError,
-                complete: () => logHelper.logElapsedTime(start, config.count, site)
+                complete: () => {
+                    logHelper.logElapsedTime(start, config.count, site);
+                }
             });
             
             observablesArray.push(observable); 

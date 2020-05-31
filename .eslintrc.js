@@ -184,7 +184,7 @@ module.exports = {
         "no-path-concat": "error",
         "no-plusplus": "off",
         "no-process-env": "error",
-        "no-process-exit": "error",
+        "no-process-exit": "off",
         "no-proto": "error",
         "no-restricted-globals": "error",
         "no-restricted-imports": "error",

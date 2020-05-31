@@ -1,7 +1,7 @@
 import dateHelper from './dateHelper'; 
 import fileHelper from './fileHelper'; 
 
-const logHelper = {    
+const LogHelper = {    
     RESULT_DIR: 'tmp/results',
     FAILED_DIR: 'tmp/failed',
     LOG_DIR: 'tmp/logs',
@@ -19,7 +19,7 @@ const logHelper = {
         if(filename !== null && content !== null) {
             const fullpath = `${filename.toLowerCase()}-${dateHelper.getTimestamp()}.json`; 
             const data = JSON.stringify(content, null, 4); 
-            const dir = failed ? logHelper.FAILED_DIR : logHelper.RESULT_DIR;
+            const dir = failed ? LogHelper.FAILED_DIR : LogHelper.RESULT_DIR;
             fileHelper.writeToFile(dir, fullpath, data);
         }
     },
@@ -33,20 +33,20 @@ const logHelper = {
     logToFile: (message, type = 'error') => {
         const filename = `${type}-${dateHelper.getDate()}.log`; 
         const data = `${dateHelper.getTimestamp()}: ${message}\n`;
-        fileHelper.writeToFile(logHelper.LOG_DIR, filename, data);
+        fileHelper.writeToFile(LogHelper.LOG_DIR, filename, data);
     }, 
 
     /**
      * Cria entrada de log no arquivo info para tempo de duração de carga da processamento
      * 
      * @param {Date} start Objeto date com o início da operação
-     * @param {object} results Array de resultados
-     * @param {name} name Nome do site em que os resultados foram processados
+     * @param {object} config Objeto de configuração do site capturado
      */
-    logElapsedTime(start, qtdResults, name) {
+    logElapsedTime(start, config) {
+        let { count, site } = config;
         const duration = dateHelper.calculateElapsedTime(start);
         const startString = start.toISOString();
-        logHelper.logToFile(`Site: ${name} - Registros: ${qtdResults} - Início: ${startString} - Duração: ${duration}`, 'info');
+        LogHelper.logToFile(`Site: ${site} - Registros: ${count} - Início: ${startString} - Duração: ${duration}`, 'info');
     },
 
     /**
@@ -56,8 +56,8 @@ const logHelper = {
      * @param {object} error Exception gerada para criação do log
      */
     logError: (error) => {
-        let message = logHelper.getErrorMessage(error);
-        logHelper.logToFile(message);
+        let message = LogHelper.getErrorMessage(error);
+        LogHelper.logToFile(message);
     },
 
     /**
@@ -84,4 +84,4 @@ const logHelper = {
     }
 }
 
-export default logHelper;
+export default LogHelper;

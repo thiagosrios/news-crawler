@@ -8,9 +8,15 @@ const defaultLaunchConfig = {
         '--disable-dev-shm-usage' 
     ] 
 }; 
+const browserAgents = [
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1)',
+    'AppleWebKit/537.36 (KHTML, like Gecko)',
+    'Chrome/73.0.3683.75 Safari/537.36'
+];
+
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
-const AGENTS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36";
 const TIME_TO_WAIT = 3000;
+const AGENTS = browserAgents.join(" ");
 
 /**
  * Fornece métodos gerais através da criação de objetos browser e page 
@@ -87,7 +93,7 @@ const self = {
             ]);
     
             if(config.inputSearch !== 'undefined' && config.inputSearch) {
-                await crawlerHelper.inputSearch(page, search, selectors.searchInput);
+                await CrawlerHelper.inputSearch(page, search, selectors.searchInput);
             }
     
             return page;
@@ -202,7 +208,7 @@ const self = {
     getSelector: async (page, selector, site) => {
         let element = null;
         if(!page._isClosed) {
-            console.log(`${site}: Buscando seletor '${selector}'`);
+            console.log(`${site}: Buscando seletor`);
             await page.waitForSelector(selector, { timeout: 40000 });
             
             element = await page.$(selector)
@@ -306,7 +312,7 @@ const self = {
             let existContent = true; 
 
             // Cria variáveis usadas no loop a partir do objeto config
-            const { alias, type, extractFunction, site, lastResults } = config;
+            const { type, extractFunction, site, lastResults } = config;
             const { button, list } = config.selectors;
 
             return Observable.create(async subject => {
@@ -316,13 +322,12 @@ const self = {
                         .handleResults(page, list, extractFunction, results)
                         .catch(error => subject.error(error));
                         
-                    subject.next({ alias, newResults }); 
-                    let existentResults = self.findEqualResults(newResults, lastResults); 
-                    
-                    if(!existentResults && newResults && newResults.length > 0) {
+                    subject.next(newResults); 
+                    let duplicatedResults = self.findEqualResults(newResults, lastResults); 
+                    let newResultsToProcess = newResults && newResults.length > 0;
+
+                    if(!duplicatedResults && newResultsToProcess) {
                         results = [ ...results, ...newResults ];
-                        console.log(`${site}: ${newResults.length} registros extraídos`); 
-                        console.log(`${site}: Total de ${results.length} resultados`); 
                         await self.loadNextResults(page, type, button, site)
                             .catch(error => subject.error(error));                            
                     } else {
@@ -361,5 +366,5 @@ const self = {
     }
 }
 
-const crawlerHelper = self; 
-export default crawlerHelper;
+const CrawlerHelper = self; 
+export default CrawlerHelper;

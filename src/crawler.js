@@ -1,7 +1,7 @@
 import ApiService from './services/api.service';
-import crawlerHelper from './helpers/crawlerHelper';
+import CrawlerHelper from './helpers/crawlerHelper';
+import LogHelper from './helpers/logHelper'; 
 import { forkJoin } from 'rxjs';
-import logHelper from './helpers/logHelper'; 
 
 const Crawler = {
 
@@ -23,25 +23,18 @@ const Crawler = {
         const scripts = Crawler.getScripts();
         const start = new Date();
         const observablesArray = [];
-        let browser = await crawlerHelper.createBrowser({ headless: true });
+        let browser = await CrawlerHelper.createBrowser({ headless: true });
 
         for (const script of scripts) {
             let { siteName, target } = script;
             let config = await Crawler.setConfig(target, siteName, search, fullSearch);
-            let { alias, site } = config;
-            
-            let page = await crawlerHelper.createAndConfigurePage(config, browser);
-            let observable = crawlerHelper.getResults(page, config);
+            let page = await CrawlerHelper.createAndConfigurePage(config, browser);
+            let observable = CrawlerHelper.getResults(page, config);
     
             observable.subscribe({
-                next: (value) => {
-                    config.count += value.newResults.length;
-                    Crawler.handleResults(value.newResults, search, alias)                    
-                }, 
-                error: Crawler.handleError,
-                complete: () => {
-                    logHelper.logElapsedTime(start, config.count, site);
-                }
+                next: (value) => Crawler.handleResults(value, search, config), 
+                error: (error) => Crawler.handleError(error, browser, page),
+                complete: () => LogHelper.logElapsedTime(start, config)
             });
             
             observablesArray.push(observable); 
@@ -57,8 +50,8 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
-        for (const siteName of sites) {
+        // const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
+        for (const siteName of [ 'epoca' ]) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }
@@ -74,11 +67,11 @@ const Crawler = {
      * @param {objeto} page Objeto da página/tab usada para carregamento do site 
      */
     handleError: (error, browser, page) => {
-        logHelper.logError(error);
-        crawlerHelper.closePage(browser, page)
+        LogHelper.logError(error);
+        CrawlerHelper.closePage(browser, page)
             .catch(error => {
                 console.log(error);
-                logHelper.logError(error) 
+                LogHelper.logError(error); 
             });
     },
 
@@ -88,14 +81,19 @@ const Crawler = {
      * 
      * @param {array} results Array de resultados obtidos na extração
      * @param {string} search Termo pesquisado
+     * @param {string} config Objeto de configuração do site
      */
-    handleResults: (results, search, alias) => {
+    handleResults: (results, search, config) => {
+        let { alias, site } = config;
+        config.count += results.length;
+        console.log(`${site}: ${results.length} registros extraídos`);
+                    
         results.forEach(result => {
             result.subject = search;
         });
         
         ApiService.sendResults(results)
-            .then(() => logHelper.createReportFiles(alias, results));
+            .then(() => LogHelper.createReportFiles(alias, results));
     },
 
     /**
@@ -117,7 +115,7 @@ const Crawler = {
             config.lastResults = await ApiService
                 .findLatestResults(config.alias)
                 .catch(error => {
-                    logHelper.logError(error);    
+                    LogHelper.logError(error);    
                 });
         }
 
@@ -136,10 +134,10 @@ const Crawler = {
         const observables = forkJoin(observablesArray);
         observables.subscribe({
             error: (err) => {
-                logHelper.logError(err);
+                LogHelper.logError(err);
             },
             complete: () => { 
-                crawlerHelper.closeBrowser();
+                CrawlerHelper.closeBrowser();
             }
         });
 

@@ -204,7 +204,7 @@ const self = {
             let element = null;
             if(!page._isClosed) {
                 console.log(`${site}: Buscando seletor '${selector}'`);
-                await page.waitForSelector(selector);
+                await page.waitForSelector(selector, { timeout: 40000 });
                 element = await page.$(selector);
             }
 

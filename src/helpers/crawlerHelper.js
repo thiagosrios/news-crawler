@@ -208,8 +208,8 @@ const self = {
     getSelector: async (page, selector) => {
         let element = null;
         if(!page._isClosed) {
-            console.log("Buscando seletor");
-            await page.waitForSelector(selector, { timeout: 120000 });
+            console.log(`Buscando seletor ${selector}`);
+            await page.waitForSelector(selector, { timeout: 40000 });
             element = await page.$(selector)
                 .catch(() => self.closePage(self.browser, page));
         }

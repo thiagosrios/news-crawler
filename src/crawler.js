@@ -50,8 +50,8 @@ const Crawler = {
      */
     getScripts: () => {
         let scripts = [];
-        // const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
-        for (const siteName of [ 'epoca' ]) {
+        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
+        for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }
@@ -133,8 +133,8 @@ const Crawler = {
     handleObservables: (observablesArray) => {
         const observables = forkJoin(observablesArray);
         observables.subscribe({
-            error: (err) => {
-                LogHelper.logError(err);
+            error: (error) => {
+                LogHelper.logError(error);
             },
             complete: () => { 
                 CrawlerHelper.closeBrowser();

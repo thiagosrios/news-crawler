@@ -106,13 +106,17 @@ const ApiService = {
      * 
      * @param {string} site Nome/alias do site para busca
      */
-    findLatestResults: async (site) => {        
+    findLatestResults: async (site) => {   
+        let data = [];      
         const config = await ApiService.setAuthorizationHeaderConfig();
         const url = `${API_URL}/news/latest/${site}`;
-        const success = await axios.get(url, config)
+        await axios.get(url, config)
+            .then((success) => { 
+                data = success.data 
+            })
             .catch(() => console.log("Falha ao obter últimas notícias"));
 
-        return success.data;
+        return data;
     }
 }
 

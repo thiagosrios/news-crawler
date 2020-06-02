@@ -15,6 +15,7 @@ const browserAgents = [
 ];
 
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
+const TIMEOUT = { timeout: 10000 };
 const TIME_TO_WAIT = 3000;
 const AGENTS = browserAgents.join(" ");
 
@@ -208,8 +209,7 @@ const self = {
     getSelector: async (page, selector) => {
         let element = null;
         if(!page._isClosed) {
-            console.log(`Buscando seletor ${selector}`);
-            await page.waitForSelector(selector, { timeout: 40000 });
+            await page.waitForSelector(selector, TIMEOUT);
             element = await page.$(selector)
                 .catch(() => self.closePage(self.browser, page));
         }
@@ -228,18 +228,20 @@ const self = {
      * @returns {Array} Nova lista com os resultados processados
      */
     handleResults: async (page, listSelector, extractFunction, previousResults) => {
-        try {
-            let newResults = null;
-            if(page !== null) {
-                await page.waitForSelector(listSelector);
-                newResults = await self.parseResults(page, listSelector, extractFunction); 
-                newResults = self.compareResults(newResults, previousResults);
-            } 
+        let newResults = null;
+        if(page !== null) {
+            await page.waitForSelector(listSelector, TIMEOUT)
+                .then(async () => {
+                    newResults = await self.parseResults(page, listSelector, extractFunction); 
+                    newResults = self.compareResults(newResults, previousResults);
+                })
+                .catch(error => { 
+                    console.log(`Erro ao extrair resultados da lista: ${error.message}`);
+                    throw new Error(error);
+                });
+        } 
 
-            return newResults;
-        } catch (error) {
-            throw new Error(error);
-        }
+        return newResults;
     },
 
     /**
@@ -306,42 +308,45 @@ const self = {
      * @returns {Observable} Retorna observable para consumo de resultados das extracões
      */
     getResults: (page, config) => {
-        try {
-            let results = []; 
-            let existContent = true; 
+        let results = []; 
+        let existContent = true; 
+        let newResultsToProcess = false; 
+        let duplicatedResults = false;
 
-            // Cria variáveis usadas no loop a partir do objeto config
-            const { type, extractFunction, lastResults } = config;
-            const { button, list } = config.selectors;
+        // Cria variáveis usadas no loop a partir do objeto config
+        const { type, extractFunction, lastResults, site } = config;
+        const { button, list } = config.selectors;
 
-            return Observable.create(async subject => {
+        return Observable.create(async subject => {
+            
+            do {
+                let newResults = await self
+                    .handleResults(page, list, extractFunction, results)
+                    .catch(error => subject.error(error));
                 
-                do {
-                    let newResults = await self
-                        .handleResults(page, list, extractFunction, results)
-                        .catch(error => subject.error(error));
-                        
+                if(newResults) {
                     subject.next(newResults); 
-                    let duplicatedResults = self.findEqualResults(newResults, lastResults); 
-                    let newResultsToProcess = newResults && newResults.length > 0;
-
+                    duplicatedResults = self.findEqualResults(newResults, lastResults); 
+                    newResultsToProcess = newResults && newResults.length > 0;                                                   
                     if(!duplicatedResults && newResultsToProcess) {
                         results = [ ...results, ...newResults ];
                         await self.loadNextResults(page, type, button)
-                            .catch(error => subject.error(error));                            
+                            .catch(error => subject.error(error)); 
                     } else {
+                        console.log(`${site}: Encerrando processamento`);
                         existContent = false;
                         break;
                     }
-                    
-                } while(existContent);
+                } else {
+                    console.log(`${site}: Encerrando processamento`);
+                    existContent = false;
+                    break;
+                }
                 
-                subject.complete();
-            });
-
-        } catch (error) {
-            throw new Error(error); 
-        }
+            } while(existContent);
+            
+            subject.complete();
+        });
     }, 
 
     /**

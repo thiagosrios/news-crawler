@@ -1,9 +1,31 @@
 import ApiService from './services/api.service';
 import CrawlerHelper from './helpers/crawlerHelper';
 import LogHelper from './helpers/logHelper'; 
-import { forkJoin } from 'rxjs';
 
-const Crawler = {
+const self = {
+
+    /**
+     * Quantidade de sites para processamento
+     */
+    sitesToProcess: 0,
+
+    /**
+     * Quantidade de sites processados
+     */
+    sitesProcessed: 0,
+    
+    /**
+     * Determina se o script do site processado é o último, 
+     * para encerramento do ciclo de envio de resultados e 
+     * finalização da extração de notícias
+     */
+    verifyLastSiteProcessed: () => { 
+        self.sitesProcessed++;
+        const lastProcessed = self.sitesToProcess === self.sitesProcessed;
+        if(lastProcessed) {
+            CrawlerHelper.closeBrowser();
+        }
+    },
 
     /**
      * Inicializa captura através da criação de objeto do Browser do Puppeter, direcionando
@@ -21,26 +43,21 @@ const Crawler = {
     initialize: async (search, fullSearch = null) => {
 
         const start = new Date();
-        const scripts = Crawler.getScripts();
-        const observablesArray = [];
-        let browser = await CrawlerHelper.createBrowser({ headless: false });
-
+        const scripts = self.getScripts();        
+        let browser = await CrawlerHelper.createBrowser({ headless: true });
+        
         for (const script of scripts) {
             let { siteName, target } = script;
-            let config = await Crawler.setConfig(target, siteName, search, fullSearch);
+            let config = await self.setConfig(target, siteName, search, fullSearch);
             let page = await CrawlerHelper.createAndConfigurePage(config, browser);
             let observable = CrawlerHelper.getResults(page, config);
     
             observable.subscribe({
-                next: (value) => Crawler.handleResults(value, search, config), 
-                error: (error) => Crawler.handleError(error, browser, page),
-                complete: () => LogHelper.logElapsedTime(start, config)
+                next: (value) => self.handleResults(value, search, config), 
+                error: (error) => self.handleError(error, browser, page),
+                complete: () => self.handleCompleted(start, config)
             });
-            
-            observablesArray.push(observable); 
         }
-
-        Crawler.handleObservables(observablesArray);
     },
 
     /**
@@ -55,7 +72,8 @@ const Crawler = {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }
-
+        
+        self.sitesToProcess = scripts.length;
         return scripts;
     },
 
@@ -70,14 +88,14 @@ const Crawler = {
         LogHelper.logError(error);
         CrawlerHelper.closePage(browser, page)
             .catch(error => {
-                console.log(error);
+                console.log(error.message);
                 LogHelper.logError(error); 
             });
+        self.verifyLastSiteProcessed();
     },
 
     /**
-     * Adiciona termo pesquisado aos objetos do array
-     * e envia para inclusão na API
+     * Tratamento de resultados retornados pelo observable
      * 
      * @param {array} results Array de resultados obtidos na extração
      * @param {string} search Termo pesquisado
@@ -94,6 +112,18 @@ const Crawler = {
         
         ApiService.sendResults(results)
             .then(() => LogHelper.createReportFiles(alias, results));
+    },
+
+    /**
+     * Método para tratamento da finalização do observable
+     * 
+     * @param {array} results Array de resultados obtidos na extração
+     * @param {string} search Termo pesquisado
+     * @param {string} config Objeto de configuração do site
+     */
+    handleCompleted: (start, config) => {
+        LogHelper.logElapsedTime(start, config);
+        self.verifyLastSiteProcessed();
     },
 
     /**
@@ -120,27 +150,8 @@ const Crawler = {
         }
 
         return config;
-    },
-
-    /**
-     * Identifica eventos dos observables gerados a partir 
-     * da obtenção de resultados, tratando de forma geral  
-     * o encerramento e tratamento de erros para todas as 
-     * instâncias criadas
-     * 
-     * @param {Array} observablesArray Array de Observable para uso no forkJoin
-     */
-    handleObservables: (observablesArray) => {
-        const observables = forkJoin(observablesArray);
-        observables.subscribe({
-            error: (error) => {
-                LogHelper.logError(error);
-            },
-            complete: () => { 
-                CrawlerHelper.closeBrowser();
-            }
-        });
     }
 };
 
+const Crawler = self;
 export default Crawler;

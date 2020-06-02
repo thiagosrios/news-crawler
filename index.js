@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 import ApiService from './src/services/api.service';
 import Crawler from './src/crawler'; 
 import logHelper from './src/helpers/logHelper'; 
@@ -10,8 +11,6 @@ import logHelper from './src/helpers/logHelper';
     await ApiService.verifyAPIStatus()
         .catch(error => {
             logHelper.logError(error);
-            console.log(error);
-            // eslint-disable-next-line no-undef
             process.exit();
         });
         

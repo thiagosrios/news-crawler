@@ -1,3 +1,4 @@
+import LogHelper from '../helpers/logHelper'; 
 import axios from 'axios';
 import config from '../configuration/config'; 
 
@@ -40,8 +41,9 @@ const ApiService = {
     verifyAPIStatus: () => {
         return axios.get(ApiService.API_URL)
             .then(() => console.log("API funcionando"))
-            .catch(() => {
-                throw new Error("API não está executando");
+            .catch((error) => {
+                console.log("API não está executando");
+                LogHelper.logError(error);
             });
     },
 
@@ -61,7 +63,8 @@ const ApiService = {
                     }
                 })
                 .catch(error => {
-                    throw new Error(`Erro de autenticação na API ${error.message}`);
+                    console.log(`Erro de autenticação na API ${error.message}`);
+                    LogHelper.logError(error);
                 });
         }
 
@@ -94,10 +97,7 @@ const ApiService = {
         const config = await ApiService.setAuthorizationHeaderConfig();
         for (const result of results) {
             axios.post(ApiService.API_URL_NEWS, result, config)
-                .catch(error => { 
-                    const message = error.response.data.message;
-                    console.log(message);
-                });                                                        
+                .catch(error => LogHelper.logError(`Erro ao cadastrar notícia: ${error.message}`));                                                        
         }
     },
 
@@ -114,7 +114,7 @@ const ApiService = {
             .then((success) => { 
                 data = success.data 
             })
-            .catch(() => console.log("Falha ao obter últimas notícias"));
+            .catch(error => LogHelper.logError(`Erro ao obter últimos resultados: ${error.message}`));
 
         return data;
     }

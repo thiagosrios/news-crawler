@@ -43,6 +43,31 @@ const dateHelper = {
     },
 
     /**
+     * Retona lista de meses no formato longo
+     * @returns {object} Lista de meses
+     */
+    getListOfMonths: () => {
+        moment.locale('pt'); 
+        return moment.months();
+    },
+
+    /**
+     * Busca string de mês no campo de publição
+     * 
+     * @param {string} date String de publicação
+     * @returns {number} Número do mês encontrado
+     */
+    searchMonthInText: (date) => {
+        const months = dateHelper.getListOfMonths(); 
+        let month = months.find(e => { 
+            let mes = e.toLowerCase();
+            return (date.indexOf(mes) > -1) ? e : "";
+        });
+
+        return month ? dateHelper.getMonthByName(month) : null;
+    },
+
+    /**
      * Calcula o tempo de duração a partir de um datetime inicial
      * 
      * @param {Date} start Objeto Date com valor inicial para cálculo de duração
@@ -70,7 +95,7 @@ const dateHelper = {
     parseData: (date) => {
         let datetime = {}; 
         if(date) {
-            if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g)) {
+            if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g) || date.match(/\d{2}\sde\s\w*\sde\s\d{4}/g)) {
                 datetime = dateHelper.extractDate(date);
             } else {
                 datetime = dateHelper.extractDateFromText(date);
@@ -92,6 +117,10 @@ const dateHelper = {
 
         if (matches) {
             const parts = matches.map(String);
+            const searchMonthByName = dateHelper.searchMonthInText(date);
+            if(searchMonthByName) {
+                parts.splice(1, 0, searchMonthByName);
+            }
             const [ day, month, year, hour, minute ] = parts; 
             datetime = { day, month, year, hour, minute, second: 0 }; 
             datetime.timestamp = moment(datetime).format(dateHelper.ptBrDatetimeFormat);              

@@ -46,6 +46,12 @@ describe('Date Helper', () => {
             const dateHelpertime = dateHelper.parseData('há 2 horas');
             assert.notEqual(dateHelpertime, null);
             assert.notEqual(dateHelpertime.timestamp, null);
+        });
+
+        it('deve converter texto com expressão de data em objeto', () => {
+            const dateHelpertime = dateHelper.parseData("01 de junho de 2020 às 17:03");
+            assert.notEqual(dateHelpertime, null);
+            assert.notEqual(dateHelpertime.timestamp, null);
         })
     });
 
@@ -59,9 +65,17 @@ describe('Date Helper', () => {
 
     describe('extractDateFromText', () => {
         it('deve extrair objeto de data da string com expressão de momento', () => {
-            const test = dateHelper.extractDateFromText('publicado há 2 dias');
+            let test = dateHelper.extractDateFromText("publicado há 2 dias");
             assert.notEqual(test, null);
             assert.notEqual(test.timestamp, null);
+
+            let test2 = dateHelper.extractDateFromText("há 8 horas");
+            assert.notEqual(test2, null);
+            assert.notEqual(test2.timestamp, null);
+
+            let test3 = dateHelper.extractDate("01 de junho de 2020 às 17:03");
+            assert.notEqual(test3, null);
+            assert.notEqual(test3.timestamp, null);
         });
     });
 
@@ -78,4 +92,15 @@ describe('Date Helper', () => {
             }
         });
     });
+
+    describe('getListOfMonths', () => {
+        const months = dateHelper.getListOfMonths();
+        assert.notEqual(months, null);
+    });
+
+    describe('getListOfMonths', () => {
+        const month = dateHelper.searchMonthInText("01 de junho de 2020 às 17:03");
+        assert.notEqual(month, null);
+        assert.equal(month, 6);
+    })
 });

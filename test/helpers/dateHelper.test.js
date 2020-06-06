@@ -59,7 +59,7 @@ describe('Date Helper', () => {
 
     describe('extractDateFromText', () => {
         it('deve extrair objeto de data da string com expressão de momento', () => {
-            const test = dateHelper.extractDateFromText('publica há 2 dias');
+            const test = dateHelper.extractDateFromText('publicado há 2 dias');
             assert.notEqual(test, null);
             assert.notEqual(test.timestamp, null);
         });
@@ -67,9 +67,15 @@ describe('Date Helper', () => {
 
     describe('extractDateFromText', () => {
         it('deve extrair objeto de data da string com expressão de momento', () => {
-            const test = dateHelper.getUnifOfTime('dias');
-            assert.notEqual(test, null);
-            assert.equal(test, 'days');
+           const moments = dateHelper.unitOfTimes();
+            for (let key in moments) {
+                if (moments.hasOwnProperty(key)) {
+                    let element = moments[key];
+                    let test = dateHelper.getUnifOfTime(key);
+                    assert.notEqual(test, null);
+                    assert.equal(test, element);                    
+                }
+            }
         });
     });
 });

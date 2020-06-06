@@ -1,17 +1,22 @@
 import moment from 'moment';
 
-const ptBrDatetimeFormat = "DD/MM/YYYY HH:mm:ss"; 
-const unitOfTimes = {
-    anos: 'years',
-    meses: 'months',
-    dias: 'days',
-    horas: 'hours',
-    minutos: 'minutos',
-    segundos: 'seconds'
-}; 
+// const ptBrDatetimeFormat = "DD/MM/YYYY HH:mm:ss"; 
 
 const dateHelper = {
-    
+
+    ptBrDatetimeFormat: "DD/MM/YYYY HH:mm:ss",
+
+    unitOfTimes: () => {
+        return {
+            anos: 'years',
+            meses: 'months',
+            dias: 'days',
+            horas: 'hours',
+            minutos: 'minutes',
+            segundos: 'seconds'
+        };
+    }, 
+
     /**
      * Retorna valor de timestamp para uso na criação dos arquivos
      */
@@ -89,7 +94,7 @@ const dateHelper = {
             const parts = matches.map(String);
             const [ day, month, year, hour, minute ] = parts; 
             datetime = { day, month, year, hour, minute, second: 0 }; 
-            datetime.timestamp = moment(datetime).format(ptBrDatetimeFormat);              
+            datetime.timestamp = moment(datetime).format(dateHelper.ptBrDatetimeFormat);              
         }
 
         return datetime;
@@ -111,7 +116,7 @@ const dateHelper = {
             const unit = dateHelper.getUnifOfTime(date); 
             const subtract = moment().subtract(value, unit); 
             datetime = { subtract };
-            datetime.timestamp = subtract.format(ptBrDatetimeFormat);
+            datetime.timestamp = subtract.format(dateHelper.ptBrDatetimeFormat);
         }
 
         return datetime; 
@@ -123,10 +128,10 @@ const dateHelper = {
      * @param {string} text Texto a ser reconhecido
      */
     getUnifOfTime: (text) => {
-        const units = Object.keys(unitOfTimes);
-        for (let i = 0; i < units.length; i++) {
-            if (text.indexOf(units[i]) > -1) {
-                return unitOfTimes[units[i]];
+        const moments = dateHelper.unitOfTimes();
+        for (let key in moments) {
+            if (moments[key] && text.indexOf(key) > -1) {
+                return moments[key];                                 
             }
         }
 

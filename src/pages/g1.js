@@ -34,7 +34,7 @@ const self = {
                 let url = await item.$eval('a', a => a.getAttribute('href').replace("//g1", "g1"));
                 let title = await item.$eval('div.widget--info__title.product-color', a => a.innerText.trim());
                 let publish = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
-                let photo = await item.$eval('a.widget--info__media ', img => img.getAttribute('src'));
+                let photo = await item.$eval('a.widget--info__media ', img => img.getAttribute('src')).catch(() => console.log);
 
                 if(title !== null && publish !== null) {
                     const data = dateHelper.parseData(publish);  

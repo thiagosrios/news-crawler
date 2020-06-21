@@ -99,7 +99,6 @@ const self = {
     
             return page;
         } catch (error) {
-            self.closeBrowser();
             throw new Error(`Erro ao criar página a partir de instância do browser`);
         }
     },

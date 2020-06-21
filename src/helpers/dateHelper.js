@@ -1,7 +1,5 @@
 import moment from 'moment';
 
-// const ptBrDatetimeFormat = "DD/MM/YYYY HH:mm:ss"; 
-
 const dateHelper = {
 
     ptBrDatetimeFormat: "DD/MM/YYYY HH:mm:ss",
@@ -47,7 +45,7 @@ const dateHelper = {
      * @returns {object} Lista de meses
      */
     getListOfMonths: () => {
-        moment.locale('pt'); 
+        moment.locale('pt-br'); 
         return moment.months();
     },
 
@@ -58,6 +56,7 @@ const dateHelper = {
      * @returns {number} Número do mês encontrado
      */
     searchMonthInText: (date) => {
+        date = date.toLowerCase();
         const months = dateHelper.getListOfMonths(); 
         let month = months.find(e => { 
             let mes = e.toLowerCase();
@@ -122,7 +121,7 @@ const dateHelper = {
                 parts.splice(1, 0, searchMonthByName);
             }
             const [ day, month, year, hour, minute ] = parts; 
-            datetime = { day, month, year, hour, minute, second: 0 }; 
+            datetime = { day, month: month-1, year, hour, minute, second: 0 }; 
             datetime.timestamp = moment(datetime).format(dateHelper.ptBrDatetimeFormat);              
         }
 

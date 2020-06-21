@@ -32,7 +32,7 @@ const self = {
         if(elements.length) {
             for(let item of elements) {
                 let title = await item.$eval('a.cor-produto.busca-titulo', node => node.innerText.trim());
-                let url = await item.$eval('a.cor-produto.busca-titulo', node => node.getAttribute('href'));
+                let url = await item.$eval('a.cor-produto.busca-titulo', node => node.getAttribute('href').replace("//epoca", "epoca"));
                 let publish = await item.$eval('p.busca-editorial > span.busca-tempo-decorrido', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {

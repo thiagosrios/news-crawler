@@ -34,7 +34,7 @@ const self = {
                 let title = await item.$eval('figure > figcaption > h2', node => node.innerText.trim());
                 let type = await item.$eval('figure > figcaption > span > b', node => node.innerText.trim());
                 let url = await item.$eval('figure > figcaption > h2 > a', node => node.getAttribute('href'));
-                let publish = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
+                let publish = await item.$eval('figure > figcaption > span', node => node.innerText.trim().replace("NOTICIA, ", ""));
                 
                 if(title !== "" && type === 'NOTICIA') {
                     const data = dateHelper.parseData(publish);

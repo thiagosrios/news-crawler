@@ -35,7 +35,7 @@ const self = {
                 let publish = await item.$eval('div > ul > li > div.date', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
-                    const date = dateHelper.parseData(publish);
+                    const data = dateHelper.parseData(publish);
                     results.push({ site, alias, url, title, publish, date: data.timestamp }); 
                 }
             }

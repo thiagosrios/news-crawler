@@ -32,10 +32,11 @@ const self = {
         if(elements.length) {
             for(let item of elements) {
                 const linkSelector = 'a.noticia-resultado-busca-responsivo__news__item__content';
+                const photoSource = `${linkSelector} > picture > img.noticia-resultado-busca-responsivo__news__item__image`;
                 let title = await item.$eval(linkSelector, node => node.getAttribute('title'));
                 let url = await item.$eval(linkSelector, node => node.getAttribute('href'));
                 let publish = await item.$eval('time.noticia-resultado-busca-responsivo__news__item__date', node => node.innerText.trim());
-                let photo = await item.$eval('img.noticia-resultado-busca-responsivo__news__item__image', node => node.getAttribute('src'));
+                let photo = await item.$eval(photoSource, node => node.getAttribute('src')).catch(() => console.log);
                 
                 if(title !== "" && url !== "") {
                     const data = dateHelper.parseData(publish);

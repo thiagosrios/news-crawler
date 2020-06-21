@@ -68,7 +68,7 @@ const self = {
     getScripts: () => {
         let scripts = [];
         const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
-        for (const siteName of sites) {
+        for (const siteName of ['correio']) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }
@@ -86,11 +86,10 @@ const self = {
      */
     handleError: (error, browser, page) => {
         LogHelper.logError(error);
-        CrawlerHelper.closePage(browser, page)
-            .catch(error => {
-                console.log(error.message);
-                LogHelper.logError(error); 
-            });
+        // CrawlerHelper
+        //     .closePage(browser, page)
+        //     .catch(error => LogHelper.logError(error))
+            
         self.verifyLastSiteProcessed();
     },
 

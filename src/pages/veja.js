@@ -33,7 +33,7 @@ const self = {
             for(let item of elements) {
                 let title = await item.$eval('div > a > h2.title', node => node.innerText.trim());
                 let url = await item.$eval('div > a', node => node.getAttribute('href'));
-                let publish = await item.$eval('div > div > span', node => node.innerText.trim());
+                let publish = await item.$eval('span.author', node => node.innerText.trim());
                 let photo = await item.$eval('figure.media > img', node => node.getAttribute('src'));
 
                 if(title !== "" && url !== "") {

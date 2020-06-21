@@ -37,8 +37,8 @@ const self = {
                 let publish = await item.$eval('figure > figcaption > span', node => node.innerText.trim());
                 
                 if(title !== "" && type === 'NOTICIA') {
-                    const data = dateHelper.parseData(publish);  
-                    results.push({ title, url, date: data.timestamp, publish, site, alias });          
+                    const data = dateHelper.parseData(publish);
+                    results.push({ site, alias, url, title, publish, date: data.timestamp });                          
                 }
             }
         }

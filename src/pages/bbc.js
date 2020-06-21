@@ -36,7 +36,7 @@ const self = {
 
                 if(title !== "" && url !== "") {
                     const date = dateHelper.parseData(publish);
-                    results.push({ title, url, date, publish, site, alias });            
+                    results.push({ site, alias, url, title, publish, date: data.timestamp }); 
                 }
             }
         }

@@ -8,7 +8,7 @@ const self = {
     config: {
         site: 'Correio24Horas',
         alias: 'correio',
-        url: 'https://www.correio24horas.com.br/',
+        url: 'https://www.correio24horas.com.br',
         selectors: {
             searchInput: 'input[class="topo-correio__search__form__input"]',
             button: 'div.pagination-responsivo--next > a',
@@ -35,10 +35,11 @@ const self = {
                 let title = await item.$eval(linkSelector, node => node.getAttribute('title'));
                 let url = await item.$eval(linkSelector, node => node.getAttribute('href'));
                 let publish = await item.$eval('time.noticia-resultado-busca-responsivo__news__item__date', node => node.innerText.trim());
-
+                let photo = await item.$eval('img.noticia-resultado-busca-responsivo__news__item__image', node => node.getAttribute('src'));
+                
                 if(title !== "" && url !== "") {
                     const data = dateHelper.parseData(publish);
-                    results.push({ title, url, date: data.timestamp, publish, site, alias });            
+                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });         
                 }
             }
         }

@@ -34,10 +34,11 @@ const self = {
                 let url = await item.$eval('a', a => a.getAttribute('href').replace("//g1", "g1"));
                 let title = await item.$eval('div.widget--info__title.product-color', a => a.innerText.trim());
                 let publish = await item.$eval('div.widget--info__meta', a => a.innerText.trim());
-                
+                let photo = await item.$eval('a.widget--info__media ', img => img.getAttribute('src'));
+
                 if(title !== null && publish !== null) {
                     const data = dateHelper.parseData(publish);  
-                    results.push({ title, url, date: data.timestamp, publish, site, alias });         
+                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });        
                 }
             }
         }

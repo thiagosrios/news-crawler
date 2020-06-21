@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
-import ApiService from './src/services/api.service';
-import Crawler from './src/crawler'; 
-import logHelper from './src/helpers/logHelper'; 
+import ApiService from './services/api.service';
+import Crawler from './crawler'; 
+import logHelper from './helpers/logHelper'; 
 
 /**
  * Inicializa captura de informações dos sites através do termo 

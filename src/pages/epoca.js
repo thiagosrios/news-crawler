@@ -36,8 +36,8 @@ const self = {
                 let publish = await item.$eval('p.busca-editorial > span.busca-tempo-decorrido', node => node.innerText.trim());
 
                 if(title !== "" && url !== "") {
-                    const date = dateHelper.parseData(publish);   
-                    results.push({ title, url, date, publish, site, alias });        
+                    const data = dateHelper.parseData(publish);   
+                    results.push({ site, alias, url, title, publish, date: data.timestamp });      
                 }
             }
         }

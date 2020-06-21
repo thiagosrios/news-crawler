@@ -34,11 +34,12 @@ const self = {
                 let title = await item.$eval('a > span.search-item__title', node => node.innerText.trim());
                 let url = await item.$eval('a', node => node.getAttribute('href'));
                 let publish = await item.$eval('a > span.search-item__created-at', node => node.innerText.trim());
+                let photo = await item.$eval('img', node => node.getAttribute('src'));
 
                 if(title !== "" && url !== "") {
-                    const date = dateHelper.parseData(publish);
+                    const data = dateHelper.parseData(publish);
                     url = `https://www.cnnbrasil.com.br/${url}`;
-                    results.push({ title, url, date, publish, site, alias });              
+                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });              
                 }
             }
         }

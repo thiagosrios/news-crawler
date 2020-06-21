@@ -34,7 +34,7 @@ const self = {
                 let title = await item.$eval('a > span.search-item__title', node => node.innerText.trim());
                 let url = await item.$eval('a', node => node.getAttribute('href'));
                 let publish = await item.$eval('a > span.search-item__created-at', node => node.innerText.trim());
-                let photo = await item.$eval('img', node => node.getAttribute('src'));
+                let photo = await item.$eval('img', node => node.getAttribute('src')).catch(() => console.log);
 
                 if(title !== "" && url !== "") {
                     const data = dateHelper.parseData(publish);

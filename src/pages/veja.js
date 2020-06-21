@@ -37,8 +37,8 @@ const self = {
                 let photo = await item.$eval('figure.media > img', node => node.getAttribute('src'));
 
                 if(title !== "" && url !== "") {
-                    const data = dateHelper.parseData(publish);
-                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });            
+                    // const data = dateHelper.parseData(publish);
+                    results.push({ site, alias, url, title, publish, photo });            
                 }
             }
         }

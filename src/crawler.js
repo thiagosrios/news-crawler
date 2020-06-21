@@ -67,8 +67,7 @@ const self = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
-        for (const siteName of ['correio']) {
+        for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
         }

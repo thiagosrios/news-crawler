@@ -17,7 +17,7 @@ const browserAgents = [
 ];
 
 const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
-const TIMEOUT = { timeout: 10000 };
+const TIMEOUT = { timeout: 100000 };
 const TIME_TO_WAIT = 3000;
 const AGENTS = browserAgents.join(" ");
 
@@ -88,7 +88,10 @@ const self = {
         console.log(`${site}: Configurando página e indo para o site`); 
         
         const page = await browser.newPage()
-            .catch((error) => console.log(error));
+            .catch((error) => {
+                LogHelper.logError(error);
+                self.closeBrowser();
+            });
 
         await Promise.all([
             page.setViewport({ width: 1360, height: 1080 }),

@@ -16,7 +16,7 @@ const browserAgents = [
     'Chrome/73.0.3683.75 Safari/537.36'
 ];
 
-const IDLE = { waitLoad: true, waitNetworkIdle: true }; 
+const IDLE = { waitLoad: true, waitNetworkIdle: true, timeout: 0 }; 
 const TIMEOUT = { timeout: 100000 };
 const TIME_TO_WAIT = 3000;
 const AGENTS = browserAgents.join(" ");
@@ -424,7 +424,10 @@ const self = {
      */
     handleError: async (error, page) => {
         LogHelper.logError(error);
-        await page.close().catch(error => LogHelper.logError(error));
+        if(page !== 'undefined') {
+            await page.close()
+                .catch(error => LogHelper.logError(error));
+        }
     },
 
     /**

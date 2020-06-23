@@ -77,11 +77,15 @@ const self = {
             let config = await self.setConfig(target, siteName, search, fullSearch);
             let page = await CrawlerHelper
                 .createAndConfigurePage(config, browser)
-                .catch((error) => console.log(error));
+                .catch((error) => { 
+                    console.log(error); 
+                    LogHelper.logError(error)
+                });
                 
             await CrawlerHelper.getResults(page, config);
         }
 
+        LogHelper.logElapsedTime(start, config);
         CrawlerHelper.closeBrowser();
     },
 

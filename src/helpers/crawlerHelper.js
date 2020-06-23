@@ -84,25 +84,23 @@ const self = {
      * @returns {Object} Objeto Page com novo contexto vinculado ao browser
      */
     createAndConfigurePage: async (config, browser) => {
-        try {
-            const { url, site, search, selectors } = config;
-            console.log(`${site}: Configurando página e indo para o site`); 
-            
-            const page = await browser.newPage();
-            await Promise.all([
-                page.setViewport({ width: 1360, height: 1080 }),
-                page.setUserAgent(AGENTS),
-                page.goto(url, IDLE)
-            ]);
-    
-            if(config.inputSearch !== 'undefined' && config.inputSearch) {
-                await CrawlerHelper.inputSearch(page, search, selectors.searchInput);
-            }
-    
-            return page;
-        } catch (error) {
-            throw new Error(`Erro ao criar página a partir de instância do browser`);
+        const { url, site, search, selectors } = config;
+        console.log(`${site}: Configurando página e indo para o site`); 
+        
+        const page = await browser.newPage()
+            .catch((error) => console.log(error));
+
+        await Promise.all([
+            page.setViewport({ width: 1360, height: 1080 }),
+            page.setUserAgent(AGENTS),
+            page.goto(url, IDLE)
+        ]);
+
+        if(config.inputSearch !== 'undefined' && config.inputSearch) {
+            await CrawlerHelper.inputSearch(page, search, selectors.searchInput);
         }
+
+        return page;
     },
 
     /**
@@ -421,10 +419,9 @@ const self = {
      * @param {object} error Objeto retornado pelo observable
      * @param {objeto} page Objeto da página/tab usada para carregamento do site 
      */
-    handleError: (error, page) => {
+    handleError: async (error, page) => {
         LogHelper.logError(error);
-        self.closePage(self.browser, page)
-            .catch(error => LogHelper.logError(error));
+        await page.close().catch(error => LogHelper.logError(error));
     },
 
     /**

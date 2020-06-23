@@ -1,5 +1,7 @@
 import { Observable } from "rxjs"; 
 import puppeteer from 'puppeteer';
+import ApiService from '../services/api.service';
+import LogHelper from './logHelper'; 
 
 const defaultLaunchConfig = { 
     args: [ 
@@ -86,7 +88,6 @@ const self = {
             const { url, site, search, selectors } = config;
             console.log(`${site}: Configurando página e indo para o site`); 
             
-            // const page = await self.newPageWithNewContext(browser); 
             const page = await browser.newPage();
             await Promise.all([
                 page.setViewport({ width: 1360, height: 1080 }),
@@ -307,7 +308,7 @@ const self = {
      * @param {Object} config Objeto contendo a configuração para leitura da página
      * @returns {Observable} Retorna observable para consumo de resultados das extracões
      */
-    getResults: (page, config) => {
+    getResultsAsync: (page, config) => {
         let results = []; 
         let existContent = true; 
         let newResultsToProcess = false; 
@@ -350,6 +351,51 @@ const self = {
     }, 
 
     /**
+     * Obtém resultados extraídos e identificados na página, retornando um array
+     * com os objetos estruturados com as informações
+     * 
+     * @param {Object} page Instância de page para busca e carregamento de resultados
+     * @param {Object} config Objeto contendo a configuração para leitura da página
+     */
+    getResults: async (page, config) => {
+        let results = []; 
+        let existContent = true; 
+        let newResultsToProcess = false; 
+        let duplicatedResults = false;
+
+        // Cria variáveis usadas no loop a partir do objeto config
+        const { type, extractFunction, lastResults, site, search } = config;
+        const { button, list } = config.selectors;
+
+        do {
+            let newResults = await self
+                .handleResults(page, list, extractFunction, results)
+                .catch(error => self.handleError(error, page));
+            
+            if(newResults) {
+                duplicatedResults = self.findEqualResults(newResults, lastResults); 
+                newResultsToProcess = newResults && newResults.length > 0;                                                   
+                
+                if(!duplicatedResults && newResultsToProcess) {
+                    results = [ ...results, ...newResults ];
+                    self.sendResults(newResults, search, config);
+                    await self.loadNextResults(page, type, button)
+                        .catch(error => self.handleError(error, page));
+                } else {
+                    console.log(`${site}: Encerrando processamento`);
+                    existContent = false;
+                    break;
+                }
+            } else {
+                console.log(`${site}: Encerrando processamento`);
+                existContent = false;
+                break;
+            }
+            
+        } while(existContent);
+    }, 
+
+    /**
      * Método auxiliar para carregamento de novos resultados, seja por paginação ou scroll
      * 
      * @param {Object} page Instância de page para busca e carregamento de resultados
@@ -367,6 +413,38 @@ const self = {
         }
 
         await page.waitFor(TIME_TO_WAIT);
+    },
+
+    /**
+     * Tratamento de erros
+     * 
+     * @param {object} error Objeto retornado pelo observable
+     * @param {objeto} page Objeto da página/tab usada para carregamento do site 
+     */
+    handleError: (error, page) => {
+        LogHelper.logError(error);
+        self.closePage(self.browser, page)
+            .catch(error => LogHelper.logError(error));
+    },
+
+    /**
+     * Tratamento de resultados retornados pelo observable
+     * 
+     * @param {array} results Array de resultados obtidos na extração
+     * @param {string} search Termo pesquisado
+     * @param {string} config Objeto de configuração do site
+     */
+    sendResults: (results, search, config) => {
+        let { alias, site } = config;
+        config.count += results.length;
+        console.log(`${site}: ${config.count} registros extraídos`);
+                    
+        results.forEach(result => {
+            result.subject = search;
+        });
+        
+        ApiService.sendResults(results)
+            .then(() => LogHelper.createReportFiles(alias, results));
     }
 }
 

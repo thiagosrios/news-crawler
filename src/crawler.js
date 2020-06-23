@@ -40,7 +40,7 @@ const self = {
      * @param {string} search Termo ser buscado
      * @param {boolean} fullSearch Flag para busca completa nos sites
      */
-    initialize: async (search, fullSearch = null) => {
+    initializeAsync: async (search, fullSearch = null) => {
 
         const start = new Date();
         const scripts = self.getScripts();        
@@ -58,6 +58,28 @@ const self = {
                 complete: () => self.handleCompleted(start, config)
             });
         }
+    },
+
+    /**
+     * Executa processamento das notícias de forma síncrona (método de teste devido a erro no servidor)
+     * 
+     * @param {string} search Termo ser buscado
+     * @param {boolean} fullSearch Flag para busca completa nos sites
+     */    
+    initialize: async (search, fullSearch = null) => {
+
+        const start = new Date();
+        const scripts = self.getScripts();        
+        let browser = await CrawlerHelper.createBrowser({ headless: true });
+        
+        for (const script of scripts) {
+            let { siteName, target } = script;
+            let config = await self.setConfig(target, siteName, search, fullSearch);
+            let page = await CrawlerHelper.createAndConfigurePage(config, browser);
+            await CrawlerHelper.getResults(page, config);
+        }
+
+        CrawlerHelper.closeBrowser();
     },
 
     /**
@@ -86,9 +108,9 @@ const self = {
      */
     handleError: (error, browser, page) => {
         LogHelper.logError(error);
-        // CrawlerHelper
-        //     .closePage(browser, page)
-        //     .catch(error => LogHelper.logError(error))
+        CrawlerHelper
+            .closePage(browser, page)
+            .catch(error => LogHelper.logError(error))
             
         self.verifyLastSiteProcessed();
     },

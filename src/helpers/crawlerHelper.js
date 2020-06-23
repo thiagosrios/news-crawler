@@ -86,7 +86,8 @@ const self = {
             const { url, site, search, selectors } = config;
             console.log(`${site}: Configurando página e indo para o site`); 
             
-            const page = await self.newPageWithNewContext(browser); 
+            // const page = await self.newPageWithNewContext(browser); 
+            const page = await browser.newPage();
             await Promise.all([
                 page.setViewport({ width: 1360, height: 1080 }),
                 page.setUserAgent(AGENTS),

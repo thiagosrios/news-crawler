@@ -75,7 +75,10 @@ const self = {
         for (const script of scripts) {
             let { siteName, target } = script;
             let config = await self.setConfig(target, siteName, search, fullSearch);
-            let page = await CrawlerHelper.createAndConfigurePage(config, browser);
+            let page = await CrawlerHelper
+                .createAndConfigurePage(config, browser)
+                .catch((error) => console.log(error));
+                
             await CrawlerHelper.getResults(page, config);
         }
 

@@ -68,11 +68,11 @@ const self = {
      */    
     initialize: async (search, fullSearch = null) => {
 
-        const start = new Date();
         const scripts = self.getScripts();        
-        let browser = await CrawlerHelper.createBrowser({ headless: true });
+        let browser = await CrawlerHelper.createBrowser({ headless: false });
         
         for (const script of scripts) {
+            let start = new Date();
             let { siteName, target } = script;
             let config = await self.setConfig(target, siteName, search, fullSearch);
             let page = await CrawlerHelper
@@ -82,10 +82,10 @@ const self = {
                     LogHelper.logError(error)
                 });
                 
-            await CrawlerHelper.getResults(page, config);
+            await CrawlerHelper.getResults(page, config)
+                .then(() => LogHelper.logElapsedTime(start, config));
         }
 
-        LogHelper.logElapsedTime(start, config);
         CrawlerHelper.closeBrowser();
     },
 
@@ -96,7 +96,7 @@ const self = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'cnn', 'correio', 'epoca', 'g1', 'metropole', 'bbc', 'veja' ];
+        const sites = [ 'bbc', 'cnn', 'epoca', 'g1', 'veja' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });

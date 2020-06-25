@@ -9,7 +9,8 @@ const defaultLaunchConfig = {
         '--disable-setuid-sandbox', 
         '--disable-dev-shm-usage' 
     ] 
-}; 
+};
+
 const browserAgents = [
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1)',
     'AppleWebKit/537.36 (KHTML, like Gecko)',
@@ -17,7 +18,7 @@ const browserAgents = [
 ];
 
 const IDLE = { waitLoad: true, waitNetworkIdle: true, timeout: 0 }; 
-const TIMEOUT = { timeout: 100000 };
+const TIMEOUT = { timeout: 0 };
 const TIME_TO_WAIT = 3000;
 const AGENTS = browserAgents.join(" ");
 
@@ -96,11 +97,13 @@ const self = {
         await Promise.all([
             page.setViewport({ width: 1360, height: 1080 }),
             page.setUserAgent(AGENTS),
-            page.goto(url, IDLE)
+            page.goto(url, IDLE).catch(error => self.handleError(error, page))
         ]);
 
         if(config.inputSearch !== 'undefined' && config.inputSearch) {
-            await CrawlerHelper.inputSearch(page, search, selectors.searchInput);
+            await CrawlerHelper
+                .inputSearch(page, search, selectors.searchInput)
+                .catch(error => self.handleError(error, page));
         }
 
         return page;
@@ -144,15 +147,13 @@ const self = {
      * @param {string} inputSelector Nome do seletor onde o texto será adicionado para pesquisa
      */
     inputSearch: async (page, search, inputSelector) => {
-        try {
-            console.log("Realizando busca na página");
-            await page.waitFor(inputSelector);
-            await page.type(inputSelector, search);
-            await page.keyboard.press('Enter');
-            await self.waitPageRender(page);
-        } catch (error) {
-            throw new Error(error);
-        }
+        console.log("Realizando busca na página");
+        
+        await page.waitFor(inputSelector);
+        await page.type(inputSelector, search);
+        await page.keyboard.press('Enter');
+        await self.waitPageRender(page)
+            .catch(error => self.handleError(error, page));
     },
 
     /**
@@ -162,7 +163,9 @@ const self = {
      */
     waitPageRender: async (page) => {
         console.log("Esperando página ser carregada");
-        await page.waitForNavigation(IDLE); 
+        
+        await page.waitForNavigation(IDLE)
+            .catch(error => self.handleError(error, page));
     },
 
     /**
@@ -194,10 +197,11 @@ const self = {
     scrollPage: async (page) => {
         console.log("Executando scrolldown na página");
         let previousHeight = await page.evaluate('document.body.scrollHeight');
+
         await Promise.all([
             page.evaluate('window.scrollTo(0, document.body.scrollHeight)'),
             page.waitForFunction(`document.body.scrollHeight > ${previousHeight}`),
-            page.waitFor(TIME_TO_WAIT)
+            page.waitFor(TIME_TO_WAIT).catch(error => self.handleError(error, page))
         ]);
     },
 
@@ -213,7 +217,7 @@ const self = {
         if(!page._isClosed) {
             await page.waitForSelector(selector, TIMEOUT);
             element = await page.$(selector)
-                .catch(() => self.closePage(self.browser, page));
+                .catch(error => self.handleError(error, page));
         }
 
         return element;
@@ -237,10 +241,7 @@ const self = {
                     newResults = await self.parseResults(page, listSelector, extractFunction); 
                     newResults = self.compareResults(newResults, previousResults);
                 })
-                .catch(error => { 
-                    console.log(`Erro ao extrair resultados da lista: ${error.message}`);
-                    throw new Error(error);
-                });
+                .catch(error => self.handleError(error, page));
         } 
 
         return newResults;
@@ -382,18 +383,20 @@ const self = {
                     self.sendResults(newResults, search, config);
                     await self.loadNextResults(page, type, button)
                         .catch(error => self.handleError(error, page));
+
                 } else {
-                    console.log(`${site}: Encerrando processamento`);
                     existContent = false;
                     break;
                 }
             } else {
-                console.log(`${site}: Encerrando processamento`);
                 existContent = false;
                 break;
             }
             
         } while(existContent);
+
+        console.log(`${site}: Processamento encerrado`);
+        await page.close();
     }, 
 
     /**

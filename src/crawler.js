@@ -69,7 +69,7 @@ const self = {
     initialize: async (search, fullSearch = null) => {
 
         const scripts = self.getScripts();        
-        let browser = await CrawlerHelper.createBrowser({ headless: false });
+        let browser = await CrawlerHelper.createBrowser({ headless: true });
         
         for (const script of scripts) {
             let start = new Date();

@@ -10,7 +10,7 @@ const config = {
     search: 'test' 
 };
 
-describe('Scrap Helper', () => {
+describe('Crawler Helper', () => {
     let browser = null;
     let page = null; 
 
@@ -33,49 +33,20 @@ describe('Scrap Helper', () => {
         });
     });
 
-    describe('createAndConfigurePage', () => {
-        it('deve criar instância de Page', async () => {
-            browser = await crawlerHelper.createBrowser(config);
-            page = await crawlerHelper.createAndConfigurePage(config, browser);
+    // describe('closePage', () => {
+    //     it('deve encerrar instância de Page', async () => {
+    //         browser = await crawlerHelper.createBrowser(config);
+    //         page = await crawlerHelper.createAndConfigurePage(config, browser);
+    //         assert.notEqual(browser, null);
+    //         assert.notEqual(page, null);
 
-            assert.notEqual(browser, null);
-            assert.notEqual(page, null);
-            await crawlerHelper.closePage(browser, page);
-        });
-
-        it('deve retornar exception ao criar page sem browser', async () => {
-            crawlerHelper.createAndConfigurePage(config, null)
-                .then(
-                    (result) => Promise.reject(new Error(result)),
-                    (err) => assert.notEqual(err, null)
-                );
-        });
-    });
-
-    describe('newPageWithNewContext', () => {
-        it('deve criar instância de Page', async () => {
-            browser = await crawlerHelper.createBrowser(config);
-            page = await crawlerHelper.newPageWithNewContext(browser);
-
-            assert.notEqual(browser, null);
-            assert.notEqual(page, null);
-        });
-    });
-
-    describe('closePage', () => {
-        it('deve encerrar instância de Page', async () => {
-            browser = await crawlerHelper.createBrowser(config);
-            page = await crawlerHelper.createAndConfigurePage(config, browser);
-            assert.notEqual(browser, null);
-            assert.notEqual(page, null);
-
-            await crawlerHelper.closePage(browser, page);
-            await crawlerHelper.closeBrowser();
-            assert.equal(crawlerHelper.browser, null);
-            assert.equal(browser.isConnected(), false);
-            assert.equal(page.isClosed(), true);
-        });
-    });
+    //         await crawlerHelper.closePage(browser, page);
+    //         await crawlerHelper.closeBrowser();
+    //         assert.equal(crawlerHelper.browser, null);
+    //         assert.equal(browser.isConnected(), false);
+    //         assert.equal(page.isClosed(), true);
+    //     });
+    // });
 
     describe('closeBrowser', () => {
         it('deve encerrar instância de Browser', async () => {

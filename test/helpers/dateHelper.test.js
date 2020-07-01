@@ -52,7 +52,22 @@ describe('Date Helper', () => {
             const dateHelpertime = dateHelper.parseData("01 de junho de 2020 às 17:03");
             assert.notEqual(dateHelpertime, null);
             assert.notEqual(dateHelpertime.timestamp, null);
-        })
+        });
+
+        it('deve retornar mês correto', () => {
+            const result = dateHelper.parseData("22 de junho de 2020 às 05:30");
+            assert.notEqual(result, null);
+            assert.notEqual(result.month, null);
+            assert.equal(result.month, 5);
+        });
+
+        it('deve converter timestamp em ISO', () => {
+            const dateHelpertime = dateHelper.parseData("01 de junho de 2020 às 17:03");
+            assert.notEqual(dateHelpertime, null);
+            assert.notEqual(dateHelpertime.timestamp, null);
+            const iso = new Date(dateHelpertime.timestamp).toISOString();
+            assert.notEqual(iso, null);            
+        });
     });
 
     describe('extractDate', () => {
@@ -102,5 +117,5 @@ describe('Date Helper', () => {
         const month = dateHelper.searchMonthInText("01 de junho de 2020 às 17:03");
         assert.notEqual(month, null);
         assert.equal(month, 6);
-    })
+    });
 });

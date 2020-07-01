@@ -55,15 +55,15 @@ const dateHelper = {
      * @param {string} date String de publicação
      * @returns {number} Número do mês encontrado
      */
-    searchMonthInText: (date) => {
-        date = date.toLowerCase();
+    searchMonthInText: (month) => {
+        let monthLower = month.toLowerCase();
         const months = dateHelper.getListOfMonths(); 
-        let month = months.find(e => { 
+        let find = months.find(e => { 
             let mes = e.toLowerCase();
-            return (date.indexOf(mes) > -1) ? e : "";
+            return (monthLower.indexOf(mes) > -1) ? e : "";
         });
 
-        return month ? dateHelper.getMonthByName(month) : null;
+        return find ? dateHelper.getMonthByName(find) : null;
     },
 
     /**
@@ -92,16 +92,21 @@ const dateHelper = {
      * @returns {object} Objeto contendo dados da data de publicação 
      */
     parseData: (date) => {
-        let datetime = {}; 
-        if(date) {
-            if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g) || date.match(/\d{2}\sde\s\w*\sde\s\d{4}/g)) {
-                datetime = dateHelper.extractDate(date);
-            } else {
-                datetime = dateHelper.extractDateFromText(date);
+        try {
+            let datetime = {}; 
+            if(date) {
+                if (date.match(/\d{2}\/\d{2}\/\d{4}\s*\d{2}.\d{2}/g) || date.match(/\d{2}\sde\s\w*\sde\s\d{4}/g)) {
+                    datetime = dateHelper.extractDate(date);
+                } else {
+                    datetime = dateHelper.extractDateFromText(date);
+                }
             }
+    
+            return datetime;
+        } catch(exception) {
+            console.log(exception);
+            return null;
         }
-
-        return datetime;
     }, 
 
     /**
@@ -122,7 +127,8 @@ const dateHelper = {
             }
             const [ day, month, year, hour, minute ] = parts; 
             datetime = { day, month: month-1, year, hour, minute, second: 0 }; 
-            datetime.timestamp = moment(datetime).format(dateHelper.ptBrDatetimeFormat);              
+            datetime.timestamp = moment(datetime).format(dateHelper.ptBrDatetimeFormat);  
+            datetime.date = moment(datetime).toISOString();            
         }
 
         return datetime;
@@ -145,6 +151,7 @@ const dateHelper = {
             const subtract = moment().subtract(value, unit); 
             datetime = { subtract };
             datetime.timestamp = subtract.format(dateHelper.ptBrDatetimeFormat);
+            datetime.date = moment(subtract).toISOString();
         }
 
         return datetime; 

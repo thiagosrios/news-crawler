@@ -40,7 +40,7 @@ const self = {
                 
                 if(title !== "" && url !== "") {
                     const data = dateHelper.parseData(publish);
-                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });         
+                    results.push({ site, alias, url, title, publish, date: data.date, photo });         
                 }
             }
         }

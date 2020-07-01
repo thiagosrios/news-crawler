@@ -1,7 +1,7 @@
-import { Observable } from "rxjs"; 
-import puppeteer from 'puppeteer';
 import ApiService from '../services/api.service';
 import LogHelper from './logHelper'; 
+import { Observable } from "rxjs"; 
+import puppeteer from 'puppeteer';
 
 const defaultLaunchConfig = { 
     args: [ 
@@ -396,7 +396,6 @@ const self = {
         } while(existContent);
 
         console.log(`${site}: Processamento encerrado`);
-        await page.close();
     }, 
 
     /**

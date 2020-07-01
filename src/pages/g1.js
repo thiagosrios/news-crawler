@@ -38,7 +38,7 @@ const self = {
 
                 if(title !== null && publish !== null) {
                     const data = dateHelper.parseData(publish);  
-                    results.push({ site, alias, url, title, publish, date: data.timestamp, photo });        
+                    results.push({ site, alias, url, title, publish, date: data.date, photo });        
                 }
             }
         }

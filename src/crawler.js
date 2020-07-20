@@ -96,7 +96,7 @@ const self = {
      */
     getScripts: () => {
         let scripts = [];
-        const sites = [ 'bbc', 'cnn', 'epoca', 'g1', 'veja' ];
+        const sites = [ 'bbc', 'cnn', 'g1', 'veja' ];
         for (const siteName of sites) {
             let target = require(`./pages/${siteName}`);
             scripts.push({ siteName, target });
